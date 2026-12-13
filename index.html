@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computación cuántica para devs</title>
+<meta name="claude:search" content="Web educativa e interactiva que explica la computación cuántica a ingenieros de software: qubits, esfera de Bloch, circuitos, interferencia, entrelazamiento, algoritmos de Deutsch y Grover paso a paso, Shor, criptografía BB84, teleportación, hardware y criostato, corrección de errores, algoritmos variacionales, recocido cuántico, estado actual e impacto en la IA. Fondo blanco, laboratorios animados con botones y deslizadores al estilo de un curso interactivo de ciencias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#15171d,#eceef3);--mut:light-dark(#5a6070,#a0a7b8);--pan:light-dark(#f3f5f9,#181b23);--pan2:light-dark(#e9edf5,#222633);--line:light-dark(#dfe3ea,#2c3140);--blue:light-dark(#2f5cff,#7d98ff);--blue2:light-dark(#e6ecff,#1c2547);--coral:light-dark(#ef4f56,#ff7c82);--sun:light-dark(#ffb400,#ffc94d);--sunbg:light-dark(#fff3cc,#3a2f10);--ok:light-dark(#12a36b,#3fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}h2{font-size:clamp(28px,3.8vw,42px);font-weight:700}h3{font-size:21px;font-weight:600}
+p{margin:0 0 1em;max-width:68ch}a{color:var(--blue)}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1160px;margin:0 auto}.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
+.lab{background:var(--pan);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:600 15.5px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 3px 0 light-dark(#1d3fc4,#4a62c9)}button.on{background:var(--blue2);border-color:var(--blue);color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+select{font:500 16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue);height:30px}label{font-weight:600;font-size:15px}
+.note{font-size:14px;color:var(--mut)}.big{font:700 clamp(28px,4vw,40px)/1.1 Outfit,sans-serif}
+.call{background:var(--sunbg);border-radius:18px;padding:18px 22px;margin:24px 0}.call p:last-child{margin:0}
+pre{position:relative;background:light-dark(#10131a,#0a0c10);color:#e6e9f0;border-radius:16px;padding:18px;font:14px/1.55 'JetBrains Mono',ui-monospace,monospace;overflow-x:auto;margin:0 0 1em}
+pre .copy{position:absolute;top:8px;right:8px;min-height:36px;font-size:13px;background:#232836;color:#e6e9f0;border-color:#343a4a;box-shadow:none}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}.cm{color:#8a93a8}.kw{color:#ff9e8a}.st{color:#9be3b5}
+details{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:4px 18px;margin:16px 0}details[open]{padding-bottom:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Outfit,sans-serif;font-size:16px}
+.bars{display:flex;gap:3px;position:relative;margin-top:8px}.bc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.bz{position:relative;width:100%;height:180px}.amp .bz{background:linear-gradient(var(--mut),var(--mut)) 0 50%/100% 1px no-repeat}
+.bz i{position:absolute;left:10%;right:10%;background:var(--blue);border-radius:4px;transition:height .45s,bottom .45s,background .3s}
+.neg i{background:var(--coral)}.hit i{box-shadow:0 0 0 3px var(--sun)}.bc b{font:600 13px 'JetBrains Mono',monospace;margin-top:6px}.bc span{font-size:13px;color:var(--mut);white-space:nowrap}
+.mean{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;transition:top .45s;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:var(--bg);z-index:10;padding-inline:max(5vw,16px)}
+header .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
+.brand{font:800 19px Outfit,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:8px}.brand svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;border-radius:10px}nav a:hover{background:var(--pan);color:var(--ink)}
+@media(min-width:900px){header{position:sticky;top:0}}
+@media(max-width:700px){header .wrap{flex-direction:column;align-items:stretch;gap:0;padding-top:10px}}
+</style>
+<header><div class="wrap">
+<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--blue)" stroke-width="2.5"/><ellipse cx="13" cy="13" rx="11" ry="4" fill="none" stroke="var(--blue)" stroke-width="1.5" opacity=".5"/><line x1="13" y1="13" x2="19" y2="5" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="5" r="2.6" fill="var(--coral)"/></svg>Qubits para devs</div>
+<nav class="scroll" aria-label="Secciones">
+<a href="#mito">El mito</a><a href="#qubit">Qubit</a><a href="#paradigmas">4 enfoques</a><a href="#memoria">Memoria</a><a href="#puertas">Circuitos</a><a href="#interferencia">Interferencia</a><a href="#entrelazamiento">Entrelazamiento</a><a href="#deutsch">Deutsch</a><a href="#comparativa">CPU vs QPU</a><a href="#grover">Grover</a><a href="#algoritmos">Shor y ventajas</a><a href="#cripto">Criptografía</a><a href="#hardware">Hardware</a><a href="#estado">Estado actual</a><a href="#hibrido">Híbridos</a><a href="#ia">IA</a><a href="#aprender">Aprender más</a>
+</nav></div></header>
+
+<style>
+.hero{padding-top:clamp(28px,5vw,64px)}
+.hero .two{align-items:center}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.facts div{background:var(--pan);border-radius:16px;padding:14px}.facts b{display:block;font:700 22px Outfit,sans-serif;color:var(--blue)}.facts span{font-size:14px;color:var(--mut);line-height:1.35;display:block}
+#bloch{width:100%;max-width:380px;display:block;margin:0 auto;touch-action:pan-y;cursor:grab}
+.ketline{font:600 16px 'JetBrains Mono',monospace;text-align:center;margin:4px 0 14px;overflow-wrap:anywhere}
+.pbar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font:600 15px 'JetBrains Mono',monospace;margin:6px 0}
+.pbar div{height:16px;background:var(--pan2);border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--blue);border-radius:8px;transition:width .3s}
+.pbar.one i{background:var(--coral)}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center}.sl output{font:600 15px 'JetBrains Mono',monospace;text-align:right}
+@media(max-width:600px){.facts{grid-template-columns:1fr}}
+</style>
+<section class="band hero"><div class="wrap two">
+<div>
+<h1>Computación cuántica, explicada para quien ya sabe programar</h1>
+<p class="lead">Sin misticismo. Un qubit es un estado que puedes rotar, un programa cuántico es un circuito y el resultado de ejecutarlo es una muestra aleatoria. Todo el arte consiste en conseguir que esa muestra sea casi siempre la respuesta correcta. Aquí lo vas a ver funcionando, paso a paso.</p>
+<p>Juega con la esfera: mueve el qubit, mídelo y observa que la medición no te devuelve "el estado", sino un 0 o un 1 al azar. Esa es la primera idea que lo cambia todo.</p>
+<div class="facts">
+<div><b>2 números</b><span>complejos describen un qubit</span></div>
+<div><b>2ⁿ amplitudes</b><span>describen n qubits a la vez</span></div>
+<div><b>n bits</b><span>es todo lo que puedes leer al final</span></div>
+</div>
+</div>
+<div class="lab" aria-label="Laboratorio: un qubit en la esfera de Bloch">
+<svg id="bloch" viewBox="-150 -150 300 300" role="img" aria-label="Esfera de Bloch con el vector de estado del qubit"><circle r="110" fill="var(--blue2)" stroke="var(--blue)" stroke-width="1.5" opacity=".9"/><g id="bg"></g></svg>
+<div class="ketline" id="ket"></div>
+<div class="pbar"><span>P(0)</span><div><i id="p0b"></i></div><span id="p0t"></span></div>
+<div class="pbar one"><span>P(1)</span><div><i id="p1b"></i></div><span id="p1t"></span></div>
+<div class="sl" style="margin-top:12px"><label for="th">Ángulo θ</label><input id="th" type="range" min="0" max="180" value="60"><output id="tho"></output></div>
+<div class="sl"><label for="ph">Fase φ</label><input id="ph" type="range" min="0" max="360" value="45"><output id="pho"></output></div>
+<div class="row" style="margin:10px 0" id="presets"></div>
+<div class="row"><button class="pri" id="meas1">Medir una vez</button><button id="meas100">Preparar y medir 100 veces</button></div>
+<p class="note" id="bmsg" style="margin:12px 0 0">Arrastra la esfera para girarla. Los polos son el 0 y el 1 clásicos; todo lo demás es superposición.</p>
+</div>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:28px 0}
+.vs>div{border-radius:20px;padding:22px}.vs .no{background:light-dark(#fdecec,#3a1a1c)}.vs .yes{background:var(--blue2)}
+.vs h3{display:flex;gap:10px;align-items:center}.vs p{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;transition:transform .2s,border-color .2s,background .2s}
+.tile b{font:700 20px 'JetBrains Mono',monospace;display:block}.tile .tb{height:8px;background:var(--pan2);border-radius:4px;margin:8px 0 6px;overflow:hidden}.tile .tb i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.tile small{font-size:13px;color:var(--mut)}.tile.flash{border-color:var(--sun);background:var(--sunbg);transform:scale(1.06)}
+.seg{display:inline-flex;background:var(--pan2);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}.seg button{box-shadow:none;border:0;background:transparent}.seg button.on{background:var(--bg);box-shadow:0 2px 0 var(--line)}
+</style>
+<section class="band" id="mito"><div class="wrap">
+<h2>"El ordenador ya tiene la respuesta, solo hay que pedírsela": casi, pero no</h2>
+<p class="lead">Es la intuición más común, y tiene una parte de verdad que conviene separar de la parte falsa, porque de esa diferencia depende todo lo demás.</p>
+<div class="vs">
+<div class="no"><h3>La intuición habitual</h3><p>Los qubits contienen todas las soluciones posibles a la vez. Si entreno un modelo, el ordenador cuántico ya ha "calculado" todos los pesos posibles y yo simplemente le pido los mejores. Resultado instantáneo.</p></div>
+<div class="yes"><h3>Lo que pasa de verdad</h3><p>Es cierto que n qubits pueden estar en superposición de 2ⁿ valores. Pero al leerlos obtienes <b>uno solo, al azar</b>, y el resto se destruye. Sin un algoritmo, es un generador de números aleatorios carísimo. Un algoritmo cuántico es una coreografía de <b>interferencias</b> que, antes de leer, sube la probabilidad de las respuestas correctas y cancela las incorrectas. Y eso solo se sabe hacer para problemas con una estructura matemática concreta.</p></div>
+</div>
+<div class="lab">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Pruébalo: 3 qubits, 8 valores posibles</h3>
+<div class="seg" role="group" aria-label="Modo"><button class="on" id="mSup">Solo superposición</button><button id="mGro">Con algoritmo (buscando 101)</button></div></div>
+<div class="tiles" id="tiles"></div>
+<div class="row"><button class="pri" id="mm1">Pedir la respuesta (medir)</button><button id="mm100">Medir 100 veces</button><button id="mmr">Borrar</button></div>
+<p class="note" id="mmsg" style="margin:12px 0 0">La barra azul es la probabilidad de que salga cada valor; el número de abajo, cuántas veces ha salido.</p>
+</div>
+<div class="call"><p><b>Lo que debes quedarte:</b> la ventaja cuántica no es "tener la respuesta guardada", sino poder manipular a la vez 2ⁿ amplitudes y hacerlas interferir. Con el algoritmo de Grover (más abajo), el 101 sale alrededor del 94,5 % de las veces. Sin él, sale el 12,5 %, como cualquier otro.</p></div>
+</div></section>
+
+<style>
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:20px}
+.props div{background:var(--pan);border-radius:18px;padding:20px}.props h3{font-size:19px}.props p{margin:0;font-size:15.5px}
+.props svg{display:block;margin-bottom:10px}
+</style>
+<section class="band" id="qubit"><div class="wrap">
+<h2>Del bit al qubit: un struct que no puedes leer</h2>
+<div class="two">
+<div>
+<p class="lead">Un bit vale 0 o 1. Un qubit se describe con dos números complejos, α y β, llamados amplitudes: el estado es α·|0⟩ + β·|1⟩, con |α|² + |β|² = 1.</p>
+<p>Lo raro no es que haya dos números; es que <b>no puedes leerlos</b>. Lo único que puedes hacer es medir, y medir devuelve 0 con probabilidad |α|² o 1 con probabilidad |β|². Además, la medición sobrescribe el estado: después, el qubit vale exactamente lo que salió.</p>
+<p>La notación |0⟩ ("ket cero") es solo una forma de escribir el vector [1, 0]; |1⟩ es [0, 1]. Un qubit es, literalmente, un vector de dos componentes de norma 1.</p>
+</div>
+<div>
+<pre><button class="copy">Copiar</button><span class="cm">// Lo que el hardware "tiene" dentro (no accesible)</span>
+<span class="kw">struct</span> Qubit { Complex alpha, beta; }  <span class="cm">// |alpha|²+|beta|² = 1</span>
+
+<span class="cm">// La ÚNICA forma de sacar información</span>
+<span class="kw">int</span> medir(Qubit&amp; q) {
+  <span class="kw">int</span> r = random() &lt; norm(q.alpha) ? 0 : 1;
+  q = r == 0 ? Qubit{1, 0} : Qubit{0, 1}; <span class="cm">// colapso</span>
+  <span class="kw">return</span> r;
+}
+
+<span class="cm">// Y esto, directamente, no existe:</span>
+Qubit copia = q;  <span class="cm">// ✗ teorema de no-clonación</span></pre>
+</div>
+</div>
+<div class="props">
+<div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><line x1="22" y1="22" x2="36" y2="14" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/></svg><h3>Superposición</h3><p>El estado puede ser una combinación de 0 y 1. No es "0 y 1 a la vez" ni "uno de los dos y no sabemos cuál": es un vector que apunta en una dirección intermedia.</p></div>
+<div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="var(--blue2)" stroke="var(--blue)" stroke-width="2"/><line x1="22" y1="22" x2="22" y2="4" stroke="var(--coral)" stroke-width="3" stroke-linecap="round"/></svg><h3>Medición destructiva</h3><p>Leer devuelve un bit al azar y destruye la superposición. No hay depurador: inspeccionar el estado a mitad de programa es modificarlo.</p></div>
+<div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="12" width="16" height="20" rx="4" fill="var(--blue)"/><rect x="24" y="12" width="16" height="20" rx="4" fill="none" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="4 3"/></svg><h3>No-clonación</h3><p>No existe una operación que copie un qubit desconocido. Nada de <code>let b = a</code>: es una ley física, no una limitación de la librería.</p></div>
+<div><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 22 Q13 6 22 22 T40 22" fill="none" stroke="var(--blue)" stroke-width="3"/><path d="M4 22 Q13 38 22 22 T40 22" fill="none" stroke="var(--coral)" stroke-width="3" opacity=".7"/></svg><h3>Fase</h3><p>Las amplitudes pueden ser negativas o complejas. La fase no se ve al medir directamente, pero decide qué se suma y qué se cancela. Es la variable oculta que usan todos los algoritmos.</p></div>
+</div>
+<details><summary>Profundiza: la esfera de Bloch y por qué la fase global no importa</summary>
+<p>Cualquier estado de un qubit puede escribirse como cos(θ/2)·|0⟩ + e<sup>iφ</sup>·sin(θ/2)·|1⟩. Los dos ángulos (θ, φ) son las coordenadas esféricas de un punto en la superficie de una esfera de radio 1: la esfera de Bloch de la cabecera. θ decide las probabilidades (P(0) = cos²(θ/2)); φ es la fase relativa entre |0⟩ y |1⟩.</p>
+<p>Multiplicar todo el estado por un número de módulo 1 (una "fase global") no cambia ninguna probabilidad de ninguna medición posterior, así que se considera el mismo estado físico. Por eso basta con 2 números reales y no con 4.</p>
+<p>Las puertas de un qubit son rotaciones de esa esfera: X es un giro de 180° alrededor del eje x, Z alrededor del eje z, y Hadamard (H) un giro de 180° alrededor del eje diagonal entre x y z, que lleva |0⟩ al ecuador (|+⟩).</p>
+</details>
+</div></section>
+
+<style>
+[hidden]{display:none!important}
+.ptab{margin-top:16px}
+.mx{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:600 18px 'JetBrains Mono',monospace;margin:16px 0}
+.m{display:grid;gap:6px 14px;padding:8px 12px;border-left:3px solid var(--ink);border-right:3px solid var(--ink);border-radius:8px}
+.m span{padding:4px 6px;border-radius:6px;text-align:center;transition:background .25s}.m span.hl{background:var(--sunbg);box-shadow:0 0 0 2px var(--sun)}
+.work{font:500 15px 'JetBrains Mono',monospace;color:var(--mut);min-height:3.4em}
+.wv{width:100%;display:block;background:var(--bg);border-radius:16px}
+.tof{display:grid;grid-template-columns:5em repeat(3,minmax(0,1fr));gap:10px;max-width:440px;align-items:center}
+.tof button{font:700 22px 'JetBrains Mono',monospace;min-height:56px}
+.tof .o{background:var(--bg);border:2px dashed var(--mut);border-radius:12px;display:grid;place-items:center;font:700 22px 'JetBrains Mono',monospace;min-height:56px}
+.tof span{font-size:14px;font-weight:600;color:var(--mut)}
+.pc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pc2>div{background:var(--bg);border-radius:16px;padding:16px}
+.hs{font:600 14px 'JetBrains Mono',monospace;color:var(--mut);margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:600px){.pc2{grid-template-columns:1fr}}
+</style>
+<section class="band" id="paradigmas"><div class="wrap">
+<h2>Cuatro formas de pensarlo</h2>
+<p class="lead">No hay una única intuición correcta. Según de dónde vengas (gráficos, estadística, física o programación), te encajará mejor una u otra. Las cuatro describen exactamente lo mismo.</p>
+<div class="seg" role="tablist" id="ptabs"><button class="on" data-t="0">Álgebra lineal</button><button data-t="1">Probabilidad vs amplitud</button><button data-t="2">Ondas</button><button data-t="3">Código reversible</button></div>
+<div class="lab ptab">
+<div data-p="0" class="two">
+<div><h3>Un qubit es un vector; una puerta, una matriz</h3><p>Si has hecho gráficos 3D o machine learning, ya tienes la herramienta. El estado es un vector columna y aplicar una puerta es multiplicarlo por una matriz unitaria: una matriz que conserva la longitud del vector, como una rotación. Un circuito entero es un producto de matrices.</p><p class="note">Con n qubits el vector tiene 2ⁿ componentes y las matrices son de 2ⁿ × 2ⁿ. La QPU hace esa multiplicación gigantesca de forma física, sin almacenarla en ninguna parte.</p></div>
+<div><div class="row" id="lag"></div><div class="row" id="lav" style="margin-top:8px"></div><div class="mx" id="lamx"></div><div class="work" id="lawk"></div></div>
+</div>
+<div data-p="1" hidden>
+<h3>Una moneda no se puede "deslanzar"; un qubit, sí</h3>
+<p>Lanzar una moneda y aplicar H a un qubit dan lo mismo vistos desde fuera: 50/50. Pero repite la operación. La moneda sigue siendo aleatoria; el qubit vuelve a 0 con certeza. Las matrices de probabilidad solo tienen números positivos y mezclan cada vez más. Las de amplitudes pueden tener negativos y "desmezclar".</p>
+<div class="pc2"><div><b>Moneda: lanzarla</b><p class="note" style="margin:0">Matriz de probabilidades [½ ½; ½ ½]</p><div id="pcl"></div><div class="hs" id="pclh"></div></div><div><b>Qubit: aplicar H</b><p class="note" style="margin:0">Matriz de amplitudes [1 1; 1 −1] / √2</p><div id="pqu"></div><div class="hs" id="pquh"></div></div></div>
+<div class="row" style="margin-top:14px"><button class="pri" id="pstep">Aplicar la operación otra vez</button><button id="preset">Reiniciar</button></div>
+<p id="pmsg" style="margin:12px 0 0"></p>
+</div>
+<div data-p="2" hidden class="two">
+<div><h3>Amplitudes como ondas</h3><p>Piensa en cada camino que puede seguir el cálculo como una onda. Lo que llega a cada resultado es la suma de las ondas; la probabilidad es la intensidad, el cuadrado de la altura. Dos ondas en fase se refuerzan; desfasadas 180°, se anulan.</p><p>Es la misma física del experimento de la doble rendija y de los auriculares con cancelación de ruido. Un algoritmo cuántico ajusta los desfases para que las respuestas incorrectas se cancelen.</p></div>
+<div><svg class="wv" id="wave" viewBox="0 0 600 230" role="img" aria-label="Dos ondas y su suma"></svg>
+<div class="sl" style="grid-template-columns:7em minmax(0,1fr) 3.4em;margin-top:12px"><label for="wd">Desfase</label><input id="wd" type="range" min="0" max="360" value="60"><output id="wdo"></output></div>
+<p id="wr" style="margin:6px 0 0"></p></div>
+</div>
+<div data-p="3" hidden class="two">
+<div><h3>Todo programa cuántico es reversible</h3><p>Un AND clásico destruye información: si sale 0, no sabes si la entrada era 00, 01 o 10. En cuántica eso no se permite (salvo al medir), porque toda la evolución es unitaria y, por tanto, invertible. La puerta de Toffoli es el AND reversible: conserva las entradas y escribe el resultado con un XOR.</p>
+<pre><button class="copy">Copiar</button><span class="cm"># Clásico: se pierde información</span>
+c = a <span class="kw">and</span> b     <span class="cm"># si c == 0, ¿qué eran a y b?</span>
+
+<span class="cm"># Cuántico: todo es reversible</span>
+toffoli(a, b, c)  <span class="cm"># c ^= a & b, a y b intactos</span>
+toffoli(a, b, c)  <span class="cm"># otra vez: lo deshace</span></pre>
+<p class="note">Consecuencia práctica: los resultados intermedios ("basura") hay que des-calcularlos al final (uncomputation). Si se quedan ahí, se entrelazan con el resultado y estropean la interferencia.</p></div>
+<div><h3>Prueba la puerta de Toffoli</h3><p class="note">Toca las entradas para cambiarlas.</p>
+<div class="tof"><span>Entrada</span><button id="ta">1</button><button id="tb">1</button><button id="tc">0</button><span>Salida</span><div class="o" id="oa"></div><div class="o" id="ob"></div><div class="o" id="oc"></div><span></span><span style="text-align:center">a</span><span style="text-align:center">b</span><span style="text-align:center">c ⊕ ab</span></div>
+<div class="row" style="margin-top:14px"><button class="pri" id="tagain">Aplicarla a la salida</button></div>
+<p id="tmsg" style="margin:12px 0 0"></p></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.memv{background:var(--bg);border-radius:18px;padding:22px}.memv .big{color:var(--blue);overflow-wrap:anywhere}
+.ladder{display:grid;gap:8px;margin-top:14px}.ladder div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
+.ladder b{font:600 14px 'JetBrains Mono',monospace}.ladder span{padding:8px 12px;border-radius:10px;background:var(--pan2);transition:background .3s,color .3s}.ladder span.now{background:var(--blue);color:#fff}
+@media(max-width:760px){.mem{grid-template-columns:1fr}}
+</style>
+<section class="band" id="memoria"><div class="wrap">
+<h2>El estado de n qubits ocupa 2ⁿ números</h2>
+<p class="lead">Aquí está la parte de verdad del mito. Para describir n qubits no bastan n pares de números: hace falta un vector con una amplitud para cada una de las 2ⁿ combinaciones de bits. Cada puerta cuántica actualiza, de golpe, todo ese vector.</p>
+<div class="lab mem">
+<div>
+<div class="sl" style="grid-template-columns:7em minmax(0,1fr) 3em"><label for="nq">Nº de qubits</label><input id="nq" type="range" min="1" max="100" value="30"><output id="nqo"></output></div>
+<div class="memv"><div class="note">Para simularlo exactamente en un ordenador clásico necesitas</div><div class="big" id="memb"></div><div class="note" id="mema" style="margin-top:6px"></div></div>
+</div>
+<div class="ladder" id="ladder"></div>
+</div>
+<p style="margin-top:20px">Por eso simular más de ~50 qubits genéricos es inviable incluso en los mayores superordenadores (aprox.; con trucos para circuitos concretos se llega algo más lejos). Y por eso un ordenador cuántico real de unos cientos de qubits de buena calidad manipula un espacio de estados que ninguna máquina clásica puede almacenar.</p>
+<div class="call"><p><b>Pero la trampa:</b> de n qubits solo puedes extraer n bits clásicos por ejecución (es un teorema, el límite de Holevo). El vector gigante existe, pero está detrás de un cristal: solo puedes asomarte a través de una medición que te da n bits al azar. Toda la computación cuántica es el arte de preparar ese vector para que la medición sea útil.</p></div>
+</div></section>
+
+<style>
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:20px 0}
+.gates div{background:var(--pan);border-radius:16px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.gates .g{width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;font:700 22px Outfit,sans-serif;display:grid;place-items:center}
+.gates p{margin:0;font-size:15px}.gates b{font-family:Outfit,sans-serif;font-size:17px}
+#circ{width:100%;display:block;min-width:460px}
+#circ .cell{fill:transparent;cursor:pointer}#circ .cell:hover{fill:var(--blue2)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tools button{min-width:52px;font-family:Outfit,sans-serif;font-size:18px}
+</style>
+<section class="band" id="puertas"><div class="wrap">
+<h2>Un programa cuántico es un circuito</h2>
+<p class="lead">Olvida bucles e ifs por un momento. Un programa cuántico se escribe como una secuencia de puertas aplicadas a qubits, de izquierda a derecha, y termina con una medición. Cada puerta es una matriz que multiplica el vector de estado; todas son reversibles.</p>
+<div class="gates">
+<div><span class="g">H</span><div><b>Hadamard</b><p>Crea superposición: |0⟩ → (|0⟩+|1⟩)/√2. Aplicada dos veces, deshace lo hecho.</p></div></div>
+<div><span class="g">X</span><div><b>NOT cuántico</b><p>Intercambia |0⟩ y |1⟩. Es el único que tiene equivalente clásico directo.</p></div></div>
+<div><span class="g">Z</span><div><b>Cambio de fase</b><p>Deja |0⟩ igual y le pone un signo menos a |1⟩. Invisible al medir… hasta que interfiere.</p></div></div>
+<div><span class="g">●</span><div><b>CNOT</b><p>Si el qubit de control es 1, aplica NOT al objetivo. Es un XOR reversible y la puerta que crea entrelazamiento.</p></div></div>
+</div>
+<div class="lab">
+<h3>Editor de circuitos (3 qubits)</h3>
+<p class="note">Elige una puerta y toca una casilla. La puerta ● pone el control en ese qubit y el objetivo ⊕ en el siguiente. Las barras muestran la probabilidad de cada resultado; el color, el signo de la amplitud (azul +, rojo −).</p>
+<div class="tools" id="tools"></div>
+<div class="row" style="margin-bottom:10px" id="cpres"></div>
+<div class="scroll"><svg id="circ" role="img" aria-label="Circuito cuántico editable"></svg></div>
+<div class="sl" style="grid-template-columns:9em minmax(0,1fr) 3em;margin-top:10px"><label for="cstep">Ejecutar hasta paso</label><input id="cstep" type="range" min="0" max="6" value="6"><output id="cstepo"></output></div>
+<div class="bars" id="cbars"></div>
+<div class="row" style="margin-top:16px"><button class="pri" id="cplay">Reproducir paso a paso</button><button id="cshots">Ejecutar 1.000 shots</button></div>
+<p class="note" id="cshot" style="margin:12px 0 0"></p>
+</div>
+<div class="two" style="margin-top:28px">
+<div>
+<h3>Cómo se ve esto en código real</h3>
+<p>Con Qiskit (Python, de IBM) el estado de Bell del editor se escribe así. El programa se compila a pulsos de microondas o láser, se ejecuta miles de veces ("shots") y te devuelve un histograma, no un valor.</p>
+<p>Para un ingeniero, el modelo mental más útil es el de un <b>coprocesador</b>: igual que lanzas un kernel a la GPU, lanzas un circuito a la QPU y recoges estadísticas.</p>
+</div>
+<pre><button class="copy">Copiar</button><span class="kw">from</span> qiskit <span class="kw">import</span> QuantumCircuit
+<span class="kw">from</span> qiskit.primitives <span class="kw">import</span> StatevectorSampler
+
+qc = QuantumCircuit(2)
+qc.h(0)        <span class="cm"># superposición en q0</span>
+qc.cx(0, 1)    <span class="cm"># CNOT: entrelaza q0 con q1</span>
+qc.measure_all()
+
+res = StatevectorSampler().run([qc], shots=1000).result()
+print(res[0].data.meas.get_counts())
+<span class="cm"># {'00': ~500, '11': ~500}  nunca '01' ni '10'</span></pre>
+</div>
+</div></section>
+
+<style>
+#intf{width:100%;min-width:520px;display:block}
+#intf text{font:600 17px Inter,sans-serif;fill:var(--ink)}#intf .k{font:600 18px 'JetBrains Mono',monospace}
+#intf .box{fill:var(--blue)}#intf .bt{fill:#fff;font:700 20px Outfit,sans-serif}
+#intf line,#intf path{stroke-width:3;fill:none;transition:stroke .3s,opacity .3s}
+</style>
+<section class="band" id="interferencia"><div class="wrap">
+<h2>Interferencia: el verdadero motor</h2>
+<div class="two">
+<div>
+<p class="lead">Las probabilidades clásicas siempre suman. Las amplitudes pueden ser negativas, así que dos caminos pueden <b>cancelarse</b>. Esa es la diferencia entre un ordenador cuántico y uno que simplemente tira dados.</p>
+<p>En el diagrama, un qubit pasa por H (se divide en dos caminos), y luego otra H (cada camino vuelve a dividirse). Hacia la salida |1⟩ llegan dos contribuciones: +½ y −½. Se anulan. Hacia |0⟩ llegan +½ y +½: se refuerzan. Resultado: sale 0 siempre.</p>
+<p>Ahora añade una Z en medio: invierte el signo de un camino y la cancelación cambia de lado. Y si "espías" por qué camino fue (mides en medio), la interferencia desaparece y vuelves a un 50/50.</p>
+</div>
+<div class="lab">
+<div class="row" style="margin-bottom:12px"><button id="iz">Añadir Z en medio</button><button id="ispy">Espiar el camino (medir en medio)</button></div>
+<div class="scroll"><svg id="intf" viewBox="0 0 640 270" role="img" aria-label="Diagrama de caminos de interferencia"></svg></div>
+<p class="note" id="imsg" style="margin:10px 0 0"></p>
+</div>
+</div>
+<details><summary>Profundiza: por qué esto no se puede imitar con probabilidades</summary>
+<p>Un ordenador probabilístico clásico también puede "estar en varios estados" en el sentido de una distribución de probabilidad. Pero las probabilidades son números entre 0 y 1 que solo suman. Con amplitudes, la probabilidad final es el cuadrado de una suma (|a + b|²), no la suma de cuadrados, y el término cruzado 2ab puede ser negativo. Esa resta es la interferencia.</p>
+<p>Todos los algoritmos cuánticos con ventaja (Deutsch–Jozsa, Simon, Shor, Grover, estimación de fase) son, en el fondo, formas ingeniosas de hacer que los caminos hacia las respuestas incorrectas interfieran destructivamente.</p>
+</details>
+</div></section>
+
+<style>
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:8px 0 16px}
+.q{background:var(--bg);border-radius:18px;padding:18px;text-align:center;border:2px solid var(--line)}
+.q small{display:block;color:var(--mut);font-size:14px}.q b{font:800 44px/1.1 'JetBrains Mono',monospace;display:block;min-height:1.1em;transition:color .2s}
+.link{width:60px;height:4px;background:var(--blue);border-radius:2px}.link.off{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px)}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tally div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.tally b{font:700 22px Outfit,sans-serif;display:block}.tally span{font:600 14px 'JetBrains Mono',monospace;color:var(--mut)}
+.hist{font:600 15px 'JetBrains Mono',monospace;color:var(--mut);margin-top:12px;overflow-wrap:anywhere;min-height:1.5em}
+</style>
+<section class="band" id="entrelazamiento"><div class="wrap two">
+<div>
+<h2>Entrelazamiento: dos qubits, una sola variable</h2>
+<p class="lead">El estado de Bell, (|00⟩ + |11⟩)/√2, no se puede escribir como "qubit A en tal estado y qubit B en tal otro". No son dos variables: es una sola variable de tipo par cuyos componentes no son independientes.</p>
+<p>Al medir, cada qubit por separado da 0 o 1 al 50 %. Pero siempre coinciden. Compáralo con dos qubits en superposición sin entrelazar: ahí salen las cuatro combinaciones.</p>
+<p class="note">No sirve para enviar mensajes más rápido que la luz: cada lado solo ve ruido aleatorio hasta que compara resultados por un canal normal. Su valor está en otra parte: es el recurso que usan los algoritmos, la teleportación cuántica y la corrección de errores.</p>
+</div>
+<div class="lab">
+<div class="seg" role="group" aria-label="Tipo de par" style="margin-bottom:12px"><button class="on" id="eOn">Par entrelazado</button><button id="eOff">Dos qubits independientes</button></div>
+<div class="pair"><div class="q"><small>Qubit A</small><b id="qa">?</b></div><div class="link" id="elink"></div><div class="q"><small>Qubit B</small><b id="qb">?</b></div></div>
+<div class="row" style="margin-bottom:14px"><button class="pri" id="e1">Preparar y medir</button><button id="e50">50 veces</button><button id="er">Borrar</button></div>
+<div class="tally" id="tally"></div>
+<div class="hist" id="ehist"></div>
+</div>
+</div></section>
+
+<style>
+.fcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.fcards button{min-height:66px;line-height:1.25;padding:6px 8px}.fcards small{display:block;font:500 13px 'JetBrains Mono',monospace;color:var(--mut);margin-top:3px}
+.box3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.bbx{background:var(--bg);border-radius:16px;padding:18px}
+#dbars .bz{height:150px}
+@media(max-width:760px){.box3{grid-template-columns:1fr}.fcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="deutsch"><div class="wrap">
+<h2>El primer truco: una propiedad global con una sola consulta</h2>
+<p class="lead">El algoritmo de Deutsch (1985) es el "hola mundo" de la ventaja cuántica. Tienes una caja negra f que recibe un bit y devuelve un bit. La pregunta: ¿es constante (f(0) = f(1)) o balanceada (f(0) ≠ f(1))?</p>
+<div class="lab">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Elige la caja negra</h3><button id="dhid">Caja oculta al azar</button></div>
+<div class="fcards" id="dfc"></div>
+<div class="box3">
+<div class="bbx"><h3>Clásico</h3><p class="note">Hay que mirar las dos salidas.</p><div class="row"><button id="dq0">Consultar f(0)</button><button id="dq1">Consultar f(1)</button></div><p id="dcl" style="margin:12px 0 0"></p></div>
+<div class="bbx"><h3>Cuántico</h3><p class="note" style="margin-bottom:0">Una sola consulta, sobre una superposición. Etiquetas: primero x, luego y.</p><div class="bars amp" id="dbars"></div><div class="row" style="margin-top:12px"><button class="pri" id="dnext">Siguiente paso</button><button id="dres">Reiniciar</button></div><p id="dqm" style="margin:12px 0 0"></p></div>
+</div>
+</div>
+<div class="two" style="margin-top:28px">
+<div><h3>¿Dónde está el truco?</h3><p>El qubit de salida y se prepara en |−⟩ = (|0⟩ − |1⟩)/√2. Hacerle un XOR con f(x) no lo cambia: solo multiplica todo por (−1)<sup>f(x)</sup>. El resultado de la función "rebota" a la fase del registro de entrada (phase kickback). Luego, una H sobre x hace que esas fases interfieran: signos iguales dan 0, distintos dan 1.</p><p>Fíjate en lo que has obtenido: f(0) ⊕ f(1), una propiedad <b>global</b>, sin llegar a conocer ni f(0) ni f(1). Ese es el patrón de todos los algoritmos cuánticos: no te dan todos los valores, te dan una propiedad conjunta de todos ellos.</p></div>
+<div><h3>Con honestidad</h3><p>La versión general (Deutsch–Jozsa, con n bits) necesita 1 consulta frente a 2ⁿ⁻¹ + 1 en el peor caso clásico determinista. Suena espectacular, pero un algoritmo clásico que pruebe unas pocas entradas al azar acierta con altísima probabilidad. Por eso es un ejemplo didáctico, no útil.</p><p>Los algoritmos de Simon y de Shor aplican la misma idea (oráculo en superposición, interferencia, medir una propiedad global) a problemas donde ni siquiera la aleatoriedad clásica ayuda. Ahí aparece la ventaja exponencial de verdad.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="comparativa"><div class="wrap">
+<h2>Tu CPU frente a una QPU</h2>
+<p class="lead">Una QPU no es una CPU más rápida. Es un coprocesador muy distinto, con reglas que rompen casi todas tus costumbres de programador.</p>
+<div class="scroll"><table class="stack" id="cmp"><thead><tr><th>Aspecto</th><th>Ordenador clásico</th><th>Ordenador cuántico</th></tr></thead><tbody></tbody></table></div>
+<p class="note" style="margin-top:12px">Velocidades y tasas de error son órdenes de magnitud aproximados para las mejores máquinas de 2025–2026 y varían mucho por tecnología.</p>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:20px 0 28px}
+.steps div{background:var(--pan);border-radius:16px;padding:18px;position:relative}.steps b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:700 16px Outfit,sans-serif;margin-bottom:8px}
+.steps h3{font-size:18px}.steps p{margin:0;font-size:15px}
+.gstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.gstat div{background:var(--bg);border-radius:14px;padding:12px}.gstat small{display:block;font-size:13px;color:var(--mut)}.gstat b{font:700 24px Outfit,sans-serif}
+#gbars .bz{height:200px}#gbars .bc{cursor:pointer}
+.qrow{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.qrow>b{font:600 15px Outfit,sans-serif}.qrow .qb{display:grid;gap:5px}.qrow .qb div{display:flex;align-items:center;gap:8px;font-size:14px}
+.qrow i{display:block;height:14px;border-radius:7px;background:var(--mut);flex:none}.qrow .gq i{background:var(--blue)}
+@media(max-width:600px){.gstat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="grover"><div class="wrap">
+<h2>Buscar en una lista: el algoritmo de Grover, paso a paso</h2>
+<p class="lead">El problema: tienes N elementos y una función f(x) que devuelve 1 solo para el que buscas. No hay orden ni índice. Clásicamente, no queda otra que probar uno a uno: N/2 consultas de media. Grover lo hace en unas π/4·√N consultas.</p>
+<div class="steps">
+<div><b>1</b><h3>Superposición</h3><p>H en todos los qubits: todas las amplitudes valen 1/√N. Medir ahora sería sacar un elemento al azar.</p></div>
+<div><b>2</b><h3>Oráculo</h3><p>Una puerta que invierte el signo de la amplitud del elemento buscado. No lo "encuentra": lo marca con un menos, invisible al medir.</p></div>
+<div><b>3</b><h3>Difusión</h3><p>Refleja cada amplitud respecto a la media. La marcada, negativa y lejos de la media, sale disparada hacia arriba; el resto baja un poco.</p></div>
+<div><b>4</b><h3>Repetir y medir</h3><p>Tras unas π/4·√N iteraciones, la amplitud del buscado es casi 1. Si te pasas, vuelve a bajar: el algoritmo es una rotación.</p></div>
+</div>
+<div class="lab">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Laboratorio de Grover</h3>
+<div class="row"><label for="gn">Elementos</label><select id="gn"><option value="2">4 (2 qubits)</option><option value="3">8 (3 qubits)</option><option value="4" selected>16 (4 qubits)</option><option value="5">32 (5 qubits)</option><option value="6">64 (6 qubits)</option></select></div></div>
+<div class="gstat"><div><small>Iteraciones</small><b id="gk">0</b></div><div><small>Óptimo ≈ π/4·√N</small><b id="gopt">3</b></div><div><small>P(encontrar el buscado)</small><b id="gp">6 %</b></div><div><small>Clásico, de media</small><b id="gcl">8</b></div></div>
+<div class="bars amp" id="gbars"></div>
+<p class="note" style="margin:8px 0 12px">Barras = amplitudes (arriba positivas, abajo negativas). Línea discontinua = media. Borde amarillo = elemento buscado: toca otra barra para cambiarlo.</p>
+<div class="row"><button id="gor">1 · Oráculo</button><button id="gdi">2 · Difusión</button><button class="pri" id="git">Iteración completa</button><button id="gauto">Hasta el óptimo</button><button id="gme">Medir</button><button id="gre">Reiniciar</button></div>
+<p id="gmsg" style="margin:14px 0 0;font-weight:500"></p>
+</div>
+<h3 style="margin-top:36px">Consultas necesarias según el tamaño (escala logarítmica)</h3>
+<div id="qbars"></div>
+<div class="two" style="margin-top:28px">
+<div><h3>Clásico</h3><pre><button class="copy">Copiar</button><span class="kw">def</span> buscar(f, N):
+    <span class="kw">for</span> x <span class="kw">in</span> range(N):    <span class="cm"># hasta N consultas</span>
+        <span class="kw">if</span> f(x) == 1:
+            <span class="kw">return</span> x</pre></div>
+<div><h3>Cuántico (N = 4, buscando |11⟩)</h3><pre><button class="copy">Copiar</button>qc = QuantumCircuit(2)
+qc.h([0, 1])              <span class="cm"># 1. superposición</span>
+qc.cz(0, 1)               <span class="cm"># 2. oráculo: signo − a |11⟩</span>
+qc.h([0, 1]); qc.x([0, 1])  <span class="cm"># 3. difusión…</span>
+qc.cz(0, 1)
+qc.x([0, 1]); qc.h([0, 1])
+qc.measure_all()          <span class="cm"># sale '11' el 100 %</span></pre></div>
+</div>
+<div class="call">
+<p><b>La letra pequeña que casi nadie cuenta.</b> Grover no acelera la búsqueda en tu lista o tu base de datos. El oráculo tiene que ser un circuito: para "buscar en una lista" la lista entera tiene que estar codificada dentro, y cargar N datos en un estado cuántico cuesta del orden de N operaciones (y la memoria cuántica de acceso aleatorio, QRAM, no existe a escala). Un índice hash clásico responde en O(1); ningún ordenador cuántico va a superar eso.</p>
+<p>Donde sí tiene sentido es cuando el espacio de búsqueda está definido por una función que se puede calcular, como "encuentra la clave k que cifra este mensaje en este texto". Por eso se recomienda AES-256: Grover reduciría la fuerza bruta de 2²⁵⁶ a unas 2¹²⁸ operaciones, que sigue siendo inalcanzable. Y aun así, la ventaja cuadrática se come fácilmente con la lentitud de las puertas corregidas de error: hay análisis que concluyen que hacen falta ventajas mejores que cuadráticas para ganar en la práctica.</p>
+</div>
+<details><summary>Profundiza: la geometría de Grover</summary>
+<p>El estado siempre vive en un plano generado por dos vectores: |w⟩ (el buscado) y |r⟩ (la superposición uniforme del resto). Al empezar, el estado forma un ángulo θ con |r⟩, con sin θ = 1/√N. El oráculo es una reflexión respecto a |r⟩ y la difusión una reflexión respecto al estado inicial; dos reflexiones son una rotación de ángulo 2θ.</p>
+<p>Tras k iteraciones, P(éxito) = sin²((2k+1)·θ). Para llegar a 90° hacen falta k ≈ π/(4θ) ≈ π/4·√N. Se ha demostrado que ningún algoritmo cuántico puede hacerlo con menos de del orden de √N consultas (Bennett, Bernstein, Brassard y Vazirani, 1997): la ventaja cuadrática es el techo para búsqueda sin estructura.</p>
+</details>
+</div></section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chips span{min-width:42px;padding:8px 8px;text-align:center;border-radius:10px;background:var(--bg);font:600 15px 'JetBrains Mono',monospace;border:2px solid var(--line)}
+.chips span.c0{border-color:var(--blue);background:var(--blue2)}.chips span.one{background:var(--sun);border-color:var(--sun);color:#1b1400}
+.rsa{display:grid;gap:10px;margin-top:14px}.rsa div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;align-items:center}
+.rsa b{font:700 16px Outfit,sans-serif}.rsa span{display:block;padding:9px 12px;border-radius:10px;background:var(--blue);color:#fff;font-size:14.5px;font-weight:500;white-space:nowrap;overflow:visible}
+.rsa .today span{background:var(--coral)}.rsa .claim span{background:repeating-linear-gradient(135deg,var(--blue) 0 10px,light-dark(#5b7cff,#5c76d6) 10px 20px)}
+</style>
+<section class="band" id="algoritmos"><div class="wrap">
+<h2>Dónde hay ventaja real, y dónde ninguna</h2>
+<p class="lead">El ordenador cuántico no acelera "todo". Acelera muchísimo unas pocas cosas con estructura matemática muy concreta, acelera un poco algunas otras y no aporta nada a casi todo lo que hace un ingeniero de software a diario.</p>
+<div class="scroll"><table class="stack" id="adv"><thead><tr><th>Problema</th><th>Mejor clásico</th><th>Cuántico</th><th>Ventaja</th></tr></thead><tbody></tbody></table></div>
+<div class="two" style="margin-top:36px">
+<div>
+<h3>Shor en una frase: factorizar es encontrar un periodo</h3>
+<p>Para factorizar N, eliges un número a y miras la secuencia a¹, a², a³… módulo N. Siempre es periódica. Si conoces el periodo r, con un máximo común divisor sacas los factores. Lo difícil clásicamente es encontrar r cuando N tiene 2.048 bits. La parte cuántica de Shor hace exactamente eso: pone todos los exponentes en superposición, calcula aˣ mod N sobre todos a la vez y usa la transformada cuántica de Fourier para que interfieran y la medición revele el periodo.</p>
+<p class="note">En el laboratorio, el periodo lo calcula tu navegador probando uno a uno, que es justo lo que se vuelve imposible con números grandes.</p>
+</div>
+<div class="lab">
+<div class="row"><label for="sN">N</label><select id="sN"><option>15</option><option>21</option><option>33</option><option>35</option><option>39</option><option>55</option><option>77</option><option>91</option></select><label for="sA">a</label><select id="sA"></select></div>
+<div class="chips" id="schips"></div>
+<p id="sres" style="margin:0"></p>
+</div>
+</div>
+<h3 style="margin-top:36px">Cuántos qubits harían falta para romper RSA-2048 (estimaciones publicadas)</h3>
+<p>Las estimaciones han caído en picado gracias a mejores algoritmos, no solo a mejor hardware. Escala logarítmica.</p>
+<div class="rsa" id="rsa"></div>
+<p class="note" style="margin-top:12px">Fuentes: Google Quantum AI (Gidney, 2025) para 2012–2025; la cifra de 2026 es la afirmación de un preprint (arquitectura Pinnacle de Iceberg Quantum), aún sin validar. Hoy, las máquinas con tasas de error útiles tienen del orden de 100 a 1.000 qubits físicos.</p>
+<div class="call"><p><b>Consecuencia práctica para ti hoy:</b> los datos cifrados con RSA o curvas elípticas que se capturen ahora podrían descifrarse en el futuro ("almacena ahora, descifra después"). El NIST publicó en 2024 los primeros estándares post-cuánticos (ML-KEM, ML-DSA, SLH-DSA). Migrar a ellos es la tarea cuántica más urgente para un equipo de software, y no requiere ningún ordenador cuántico.</p></div>
+</div></section>
+
+<style>
+.bb{border-collapse:separate;border-spacing:3px;width:auto;font:600 15px 'JetBrains Mono',monospace}
+.bb th{font:600 14px Inter,sans-serif;text-align:right;padding:4px 8px;white-space:nowrap;border:0;vertical-align:middle}
+.bb td{min-width:36px;height:36px;text-align:center;padding:0 2px;border:0;background:var(--bg);border-radius:6px;vertical-align:middle}
+.bb td.k{background:var(--blue2)}.bb td.x{background:light-dark(#fdecec,#3a1a1c);color:var(--coral)}.bb td.d{opacity:.35}
+.bbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.bbs div{background:var(--bg);border-radius:14px;padding:12px}.bbs small{display:block;font-size:13px;color:var(--mut)}.bbs b{font:700 24px Outfit,sans-serif}
+#tele{width:100%;min-width:560px;display:block}#tele text{font:600 16px Inter,sans-serif;fill:var(--ink)}#tele .w{fill:#fff;font:700 17px Outfit,sans-serif}#tele .pz{fill:var(--pan)}
+@media(max-width:600px){.bbs{grid-template-columns:1fr}}
+</style>
+<section class="band" id="cripto"><div class="wrap">
+<h2>Criptografía cuántica: un espía siempre deja huella</h2>
+<div class="two">
+<div><p class="lead">La misma propiedad que fastidia al programador (medir destruye el estado) es un regalo para la seguridad. En el protocolo BB84 (Bennett y Brassard, 1984), Alice envía fotones polarizados y cualquiera que los intercepte los altera de forma detectable.</p></div>
+<div><p>Alice codifica cada bit en una de dos bases elegida al azar: recta (+: ↔ es 0, ↕ es 1) o diagonal (×: ⤢ es 0, ⤡ es 1). Bob mide cada fotón en una base también al azar. Después comparan en público <b>las bases</b>, nunca los bits, y se quedan solo con los casos en que coincidieron. Si Eva espió, tuvo que medir sin saber la base y estropeó una parte de esos bits.</p></div>
+</div>
+<div class="lab">
+<div class="row" style="justify-content:space-between"><div class="seg" role="group" aria-label="Espía"><button class="on" id="bbn">Sin espía</button><button id="bbe">Con Eva espiando</button></div>
+<div class="row"><button class="pri" id="bb16">Enviar 16 fotones</button><button id="bbk">Enviar 10.000</button></div></div>
+<div class="scroll" style="margin-top:14px"><table class="bb" id="bbt"></table></div>
+<div class="bbs"><div><small>Bits que se quedan (misma base)</small><b id="bbkept">—</b></div><div><small>Errores en la clave</small><b id="bberr">—</b></div><div><small>Tasa de error</small><b id="bbrate">—</b></div></div>
+<p id="bbmsg" style="margin:0"></p>
+</div>
+<h3 style="margin-top:40px">Teleportación cuántica: mover un estado sin copiarlo</h3>
+<p>No teletransporta materia, ni va más rápido que la luz. Transfiere el estado de un qubit de Alice a un qubit de Bob usando un par entrelazado y dos bits clásicos. El original se destruye por el camino, así que la no-clonación se respeta. Es la base de las futuras redes cuánticas y de cómo se mueven datos entre módulos de un mismo ordenador.</p>
+<div class="scroll"><svg id="tele" viewBox="0 0 680 315" role="img" aria-label="Esquema de teleportación cuántica">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<rect class="pz" x="10" y="36" width="300" height="236" rx="20"/><rect class="pz" x="390" y="36" width="280" height="236" rx="20"/>
+<text x="30" y="66">Alice</text><text x="410" y="66">Bob</text>
+<line x1="60" y1="120" x2="205" y2="120" stroke="var(--mut)" stroke-width="2"/><line x1="60" y1="210" x2="205" y2="210" stroke="var(--mut)" stroke-width="2"/><line x1="450" y1="210" x2="612" y2="210" stroke="var(--mut)" stroke-width="2"/>
+<path d="M60 228 C60 300 450 300 450 228" stroke="var(--blue)" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+<text x="255" y="306" text-anchor="middle" style="font-size:15px;fill:var(--blue)">par entrelazado compartido de antemano</text>
+<line x1="120" y1="120" x2="120" y2="210" stroke="var(--blue)" stroke-width="3"/><circle cx="120" cy="120" r="7" fill="var(--blue)"/><circle cx="120" cy="210" r="13" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/><path d="M107 210H133M120 197V223" stroke="var(--blue)" stroke-width="3"/>
+<rect x="150" y="102" width="36" height="36" rx="8" fill="var(--blue)"/><text x="168" y="126" text-anchor="middle" class="w">H</text>
+<g stroke="var(--ink)" stroke-width="2.5" fill="var(--bg)"><rect x="205" y="100" width="44" height="40" rx="8"/><rect x="205" y="190" width="44" height="40" rx="8"/></g>
+<g stroke="var(--ink)" stroke-width="2.5" fill="none"><path d="M213 130A14 14 0 0 1 241 130"/><path d="M213 220A14 14 0 0 1 241 220"/><path d="M227 130L238 110"/><path d="M227 220L238 200"/></g>
+<path d="M249 120H272M249 210H272V120M272 120H525V184" stroke="var(--ink)" stroke-width="5" fill="none"/><path d="M249 120H272M249 210H272V120M272 120H525V184" stroke="var(--pan)" stroke-width="2" fill="none"/>
+<text x="400" y="108" text-anchor="middle">2 bits clásicos</text>
+<rect x="500" y="190" width="50" height="40" rx="8" fill="var(--coral)"/><text x="525" y="216" text-anchor="middle" class="w">X Z</text>
+<circle cx="60" cy="120" r="18" fill="var(--coral)"/><text x="60" y="126" text-anchor="middle" class="w">ψ</text>
+<circle cx="60" cy="210" r="18" fill="var(--blue)"/><text x="60" y="216" text-anchor="middle" class="w">A</text>
+<circle cx="450" cy="210" r="18" fill="var(--blue)"/><text x="450" y="216" text-anchor="middle" class="w">B</text>
+<circle cx="630" cy="210" r="18" fill="var(--coral)"/><text x="630" y="216" text-anchor="middle" class="w">ψ</text>
+<text x="60" y="92" text-anchor="middle" style="font-size:14px">estado a enviar</text><text x="630" y="250" text-anchor="middle" style="font-size:14px">recuperado</text>
+</svg></div>
+<div class="steps">
+<div><b>1</b><h3>Compartir un par</h3><p>Antes de nada, Alice y Bob reciben cada uno un qubit de un par de Bell (A y B).</p></div>
+<div><b>2</b><h3>Entrelazar ψ</h3><p>Alice aplica CNOT entre ψ y A, y una H a ψ. Ahora la información de ψ está repartida entre los tres qubits.</p></div>
+<div><b>3</b><h3>Medir</h3><p>Alice mide sus dos qubits: obtiene 2 bits aleatorios. Su copia de ψ queda destruida.</p></div>
+<div><b>4</b><h3>Llamar por teléfono</h3><p>Envía esos 2 bits por un canal clásico. Sin ellos, el qubit de Bob es ruido: por eso no hay comunicación más rápida que la luz.</p></div>
+<div><b>5</b><h3>Corregir</h3><p>Según los bits, Bob aplica X, Z, ambas o ninguna. Su qubit B pasa a ser exactamente ψ.</p></div>
+</div>
+<div class="call"><p><b>¿Y esto lo necesito?</b> La distribución cuántica de claves existe comercialmente, pero requiere hardware óptico dedicado y funciona a distancias limitadas sin repetidores de confianza. Para casi cualquier sistema de software, la defensa contra ordenadores cuánticos es la criptografía post-cuántica, que es software y se despliega con una actualización de librerías.</p></div>
+</div></section>
+
+<style>
+#cryo{width:100%;max-width:520px;display:block;margin:0 auto}
+#cryo text{font:500 16px Inter,sans-serif;fill:var(--ink)}#cryo .t{font:700 16px 'JetBrains Mono',monospace}#cryo .s{fill:var(--mut);font-size:14px}
+#grid9{width:100%;max-width:330px;display:block;margin:0 auto}#grid9 circle{cursor:pointer}
+.deco{display:grid;gap:16px;margin-top:14px}
+.deco>div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:6px 14px;align-items:center}
+.deco b{font:600 16px Outfit,sans-serif}.deco .tr{height:26px;background:var(--pan2);border-radius:6px;overflow:hidden}
+.deco .tr i{display:block;height:100%;background:var(--blue);border-radius:6px;color:#fff;font:600 14px Inter,sans-serif;padding:3px 10px;white-space:nowrap;font-style:normal}
+.deco small{grid-column:2;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.deco>div{grid-template-columns:1fr}.deco small{grid-column:1}}
+</style>
+<section class="band" id="hardware"><div class="wrap">
+<h2>Del código al criostato: qué pasa cuando ejecutas un circuito</h2>
+<p class="lead">Desde tu portátil, ejecutar en una QPU real parece una llamada a una API en la nube. Por debajo hay una cadena de compilación y control que te resultará muy familiar, y un frigorífico que no.</p>
+<div class="steps">
+<div><b>1</b><h3>Escribes el circuito</h3><p>En Python con Qiskit, Cirq u otro SDK. Mentalmente, como escribir un kernel de GPU.</p></div>
+<div><b>2</b><h3>Transpilación</h3><p>Se traduce a las puertas nativas del chip y a qué qubits están conectados de verdad, insertando SWAPs. Se optimiza para gastar el mínimo de puertas.</p></div>
+<div><b>3</b><h3>Pulsos</h3><p>Cada puerta se convierte en un pulso de microondas (superconductores) o de láser (iones, átomos) con forma y duración precisas.</p></div>
+<div><b>4</b><h3>Ejecución</h3><p>En un chip a unos 10 mK dentro de un criostato, o en una trampa de iones o átomos en ultra-alto vacío.</p></div>
+<div><b>5</b><h3>Lectura</h3><p>Un resonador o una cámara convierte el estado medido de cada qubit en un 0 o un 1.</p></div>
+<div><b>6</b><h3>Repetición</h3><p>Miles de shots: cada ejecución solo da una muestra aleatoria.</p></div>
+<div><b>7</b><h3>Postproceso</h3><p>Mitigación y decodificación de errores en CPU o GPU. Te llega un histograma.</p></div>
+</div>
+<div class="two">
+<div>
+<h3>El famoso "candelabro dorado"</h3>
+<p>Los qubits superconductores necesitan temperaturas de unos 10 milikelvin para que el ruido térmico no destruya sus estados. Un refrigerador de dilución las consigue enfriando por etapas: cada placa dorada está más fría que la anterior. Los cables coaxiales serpentean para que entre el mínimo calor.</p>
+<p>El chip, en la última etapa, está unas 270 veces más frío que el espacio exterior (≈ 2,7 K). Cada qubit necesita varios cables de control, y meter miles de ellos sin calentar el sistema es uno de los grandes retos de ingeniería para escalar.</p>
+<p class="note">Iones y átomos neutros no necesitan este frío extremo en los qubits, pero sí vacío, láseres estabilizados y electrónica muy precisa. Temperaturas aproximadas.</p>
+</div>
+<svg id="cryo" viewBox="0 0 480 470" role="img" aria-label="Dibujo de un criostato de dilución con sus etapas de temperatura"></svg>
+</div>
+<div class="two" style="margin-top:40px">
+<div>
+<h3>Un problema de rutas que ya conoces</h3>
+<p>En un chip superconductor, cada qubit solo puede hacer puertas de dos qubits con sus vecinos. Si tu circuito pide un CNOT entre dos qubits lejanos, el compilador inserta puertas SWAP para acercarlos, como el enrutado en una red. Cada SWAP son 3 CNOT, y cada CNOT añade error.</p>
+<p class="note">Toca dos qubits del chip para pedir un CNOT entre ellos.</p>
+<p id="rgm" style="margin:12px 0 0"></p>
+</div>
+<div class="lab"><svg id="grid9" viewBox="0 0 330 330" role="img" aria-label="Chip de 9 qubits en cuadrícula"></svg></div>
+</div>
+<h3 style="margin-top:40px">Cuántas operaciones caben antes de que el qubit "se olvide"</h3>
+<p>Un qubit pierde su información cuántica en un tiempo de coherencia limitado (decoherencia). Lo que cuenta es cuántas puertas caben dentro de ese tiempo. Escala logarítmica.</p>
+<div class="deco" id="deco"></div>
+<p class="note" style="margin-top:10px">Órdenes de magnitud aproximados para buenas máquinas actuales; varían mucho entre equipos y tipos de puerta. En la práctica, la tasa de error por puerta limita antes que la coherencia, y por eso la corrección de errores es imprescindible.</p>
+</div></section>
+
+<style>
+.ec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;min-height:40px}.dots i{width:34px;height:34px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;font:700 15px 'JetBrains Mono',monospace;font-style:normal;transition:background .2s}
+.dots i.f{background:var(--coral)}
+.plrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.plrow b{font:600 14px 'JetBrains Mono',monospace}.plrow div{height:14px;background:var(--pan2);border-radius:7px;overflow:hidden}.plrow div i{display:block;height:100%;background:var(--coral);transition:width .3s}
+.plrow.sel b{color:var(--blue)}
+.tl{display:grid;gap:0;margin-top:20px;border-left:3px solid var(--line);margin-left:8px}
+.tl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:12px 0 12px 22px;position:relative}
+.tl div::before{content:"";position:absolute;left:-9px;top:18px;width:15px;height:15px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
+.tl div.fut::before{background:var(--bg);border-color:var(--blue)}
+.tl b{font:700 17px Outfit,sans-serif}.tl p{margin:0}
+.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:18px}
+.tech div{background:var(--pan);border-radius:16px;padding:16px}.tech b{font:600 17px Outfit,sans-serif;display:block;margin-bottom:4px}.tech p{margin:0;font-size:14.5px}
+@media(max-width:760px){.ec{grid-template-columns:1fr}.tl div{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band" id="estado"><div class="wrap">
+<h2>Dónde estamos: el cuello de botella es el error</h2>
+<p class="lead">Los qubits físicos actuales fallan aproximadamente una vez de cada mil operaciones. Un algoritmo útil como Shor necesita miles de millones de operaciones sin fallos. La solución es la corrección de errores: agrupar muchos qubits físicos en un qubit lógico, mucho más fiable.</p>
+<div class="lab ec">
+<div>
+<h3>Juguete: código de repetición</h3>
+<p class="note">Codificamos un bit lógico repitiéndolo d veces. Cada copia se estropea con probabilidad p. Al final votamos por mayoría. (Un código cuántico real es más sutil: no puede copiar ni mirar los qubits, así que mide "síndromes" con qubits auxiliares, y debe corregir también errores de fase).</p>
+<div class="sl" style="grid-template-columns:8.5em minmax(0,1fr) 4em"><label for="ep">Error físico p</label><input id="ep" type="range" min="1" max="60" value="10"><output id="epo"></output></div>
+<div class="row" style="margin:8px 0"><label for="ed">Copias d</label><select id="ed"><option>1</option><option selected>3</option><option>5</option><option>7</option><option>9</option><option>11</option><option>15</option><option>21</option></select></div>
+<div class="dots" id="edots"></div>
+<div class="row"><button class="pri" id="e1r">Simular una ronda</button><button id="e1k">1.000 rondas</button></div>
+<p id="emsg" style="margin:12px 0 0"></p>
+</div>
+<div>
+<h3>Probabilidad de fallo lógico</h3>
+<div id="pl"></div>
+<p class="note" id="plmsg" style="margin-top:12px"></p>
+</div>
+</div>
+<p style="margin-top:24px">Esa es la idea del <b>umbral</b>: si el error físico está por debajo de cierto valor, añadir más qubits reduce el error lógico exponencialmente. Por encima, añadir qubits lo empeora. En los códigos cuánticos de superficie el umbral ronda el 1 %, y las mejores máquinas ya están por debajo.</p>
+<h3 style="margin-top:32px">Hitos principales</h3>
+<div class="tl" id="tl"></div>
+<h3 style="margin-top:32px">Tecnologías que compiten</h3>
+<div class="tech" id="tech"></div>
+<div class="call"><p><b>Resumen honesto a diciembre de 2026:</b> hay demostraciones de ventaja en tareas científicas muy concretas y los primeros qubits lógicos funcionan mejor que los físicos. Pero aún no hay ninguna aplicación comercial rutinaria donde un ordenador cuántico gane claramente a uno clásico. Las máquinas tolerantes a fallos a gran escala se esperan hacia final de la década según las hojas de ruta de las propias empresas, que son objetivos, no garantías.</p></div>
+</div></section>
+
+<style>
+#loop{width:100%;min-width:540px;display:block}#loop text{font:600 16px Inter,sans-serif;fill:var(--ink)}#loop .s{font-weight:400;font-size:14px;fill:var(--mut)}
+#loop .cpu{fill:var(--blue2);stroke:var(--blue)}#loop .qpu{fill:light-dark(#fdecec,#3a1a1c);stroke:var(--coral)}
+#vq,#land{width:100%;display:block;background:var(--bg);border-radius:16px}
+#vq text,#land text{font:500 17px Inter,sans-serif;fill:var(--mut)}
+</style>
+<section class="band" id="hibrido"><div class="wrap">
+<h2>Lo más parecido a entrenar un modelo: algoritmos híbridos</h2>
+<p class="lead">Con las máquinas ruidosas actuales, muchos experimentos siguen un esquema que te resultará familiar: un circuito con parámetros (como una red con pesos), una función de coste y un optimizador clásico que ajusta los parámetros en bucle. Se llaman algoritmos variacionales: VQE para química y QAOA para optimización.</p>
+<div class="scroll"><svg id="loop" viewBox="0 0 700 220" role="img" aria-label="Bucle híbrido entre optimizador clásico y QPU">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<rect class="cpu" x="20" y="50" width="220" height="110" rx="18" stroke-width="2"/><text x="130" y="98" text-anchor="middle">Optimizador clásico</text><text x="130" y="124" text-anchor="middle" class="s">CPU/GPU · Adam, SPSA…</text>
+<rect class="qpu" x="460" y="50" width="220" height="110" rx="18" stroke-width="2"/><text x="570" y="98" text-anchor="middle">Circuito con θ</text><text x="570" y="124" text-anchor="middle" class="s">QPU · miles de shots</text>
+<path d="M240 78H452" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ah)"/><text x="350" y="66" text-anchor="middle">nuevos parámetros θ</text>
+<path d="M460 134H248" stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ah)"/><text x="350" y="160" text-anchor="middle">coste estimado (con ruido)</text>
+<text x="350" y="205" text-anchor="middle" class="s">Se repite cientos o miles de veces, como las épocas de un entrenamiento</text>
+</svg></div>
+<div class="lab" style="margin-top:20px">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Entrena un circuito de un parámetro</h3><div class="row"><label for="vs">Shots por evaluación</label><select id="vs"><option>10</option><option selected>100</option><option>1000</option></select></div></div>
+<p class="note">El circuito es una sola rotación Ry(θ) sobre |0⟩. El coste es ⟨Z⟩ = P(0) − P(1), que solo podemos estimar midiendo. El mínimo está en θ = 180°. El gradiente se calcula con la regla de desplazamiento de parámetro: dos ejecuciones extra, en θ ± 90°, por cada parámetro.</p>
+<div class="gstat"><div><small>θ</small><b id="vth"></b></div><div><small>Coste estimado</small><b id="vce"></b></div><div><small>Coste real</small><b id="vct"></b></div><div><small>Shots gastados</small><b id="vev"></b></div></div>
+<svg id="vq" viewBox="0 0 600 260" role="img" aria-label="Curva de coste y trayectoria del optimizador"></svg>
+<div class="row" style="margin-top:14px"><button class="pri" id="vstep">Un paso</button><button id="vtrain">Entrenar 25 pasos</button><button id="vreset">Reiniciar</button></div>
+<p id="vmsg" style="margin:12px 0 0"></p>
+</div>
+<div class="two" style="margin-top:28px">
+<div><h3>Lo que te enseña este juguete</h3><p>Cada estimación del coste es ruidosa: con 10 shots el optimizador se tambalea, con 1.000 va suave pero cuesta 100 veces más. Y cada gradiente necesita 2 ejecuciones por parámetro. Para un circuito con 1.000 parámetros, son 2.000 circuitos por paso, cada uno con miles de shots.</p><p>Ahora imagina mil millones de parámetros, como una red moderna. Por eso los métodos variacionales se usan con decenas o cientos de parámetros, para problemas de química u optimización, y no para entrenar redes neuronales.</p></div>
+<details><summary>Profundiza: mesetas estériles (barren plateaus)</summary><p>En circuitos variacionales grandes y aleatorios, el gradiente medio se vuelve exponencialmente pequeño con el número de qubits: el paisaje de coste es casi plano en todas partes. Con shots finitos, el gradiente queda enterrado en el ruido de muestreo y el entrenamiento no avanza.</p><p>Hay estrategias para evitarlo (buena inicialización, circuitos con estructura física, costes locales), pero es uno de los motivos por los que el "machine learning cuántico" de propósito general no ha despegado. Algunos trabajos recientes sugieren además que los circuitos que evitan las mesetas suelen poder simularse de forma clásica.</p></details>
+</div>
+<h3 style="margin-top:40px">Otro paradigma: el recocido cuántico</h3>
+<div class="two">
+<div><p>No todos los ordenadores cuánticos usan circuitos. Los de recocido (annealing), como los de D-Wave, con miles de qubits, codifican un problema de optimización como el paisaje de energía de un sistema físico y lo dejan evolucionar lentamente hacia su estado de mínima energía.</p>
+<p>La esperanza es que el efecto túnel cuántico atraviese barreras estrechas que un método clásico tendría que escalar. Si eso da una ventaja general frente a los mejores algoritmos clásicos sigue en debate: ha habido afirmaciones de ventaja en simulación de materiales, discutidas por otros grupos.</p>
+<p class="note">La animación cuántica es una ilustración cualitativa del efecto túnel, no una simulación del hardware real.</p></div>
+<div class="lab"><svg id="land" viewBox="0 0 600 272" role="img" aria-label="Paisaje de energía con mínimos locales"></svg>
+<div class="row" style="margin-top:12px"><button class="pri" id="anS">Recocido simulado (clásico)</button><button id="anQ">Túnel cuántico (idea)</button><button id="anR">Reiniciar</button></div>
+<p id="anm" style="margin:12px 0 0"></p></div>
+</div>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:24px 0}
+.why div{background:var(--pan);border-radius:18px;padding:20px}.why h3{font-size:19px}.why p{margin:0;font-size:15.5px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.cmpb{display:grid;gap:10px}.cmpb div{background:var(--bg);border-radius:14px;padding:14px}.cmpb small{display:block;font-size:13.5px;color:var(--mut)}
+.cmpb b{font:700 clamp(22px,3vw,30px)/1.15 Outfit,sans-serif;overflow-wrap:anywhere}.cmpb .bad b{color:var(--coral)}.cmpb .good b{color:var(--blue)}
+.imp{display:grid;gap:12px;margin-top:16px}.imp div{display:grid;grid-template-columns:10em minmax(0,1fr);gap:16px;align-items:center}
+.imp b{font:600 16px Outfit,sans-serif}.imp .m{display:flex;gap:4px}.imp .m i{flex:1;height:14px;border-radius:4px;background:var(--pan2)}.imp .m i.on{background:var(--blue)}
+.imp p{grid-column:2;margin:0;font-size:14.5px;color:var(--mut)}
+.yes3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
+.yes3 div{border:2px solid var(--blue);border-radius:18px;padding:20px}.yes3 h3{font-size:18px}.yes3 p{margin:0;font-size:15px}
+@media(max-width:760px){.calc{grid-template-columns:1fr}.imp div{grid-template-columns:1fr;gap:6px}.imp p{grid-column:1}}
+</style>
+<section class="band" id="ia"><div class="wrap">
+<h2>¿Y la IA? No, no te va a dar los pesos óptimos al instante</h2>
+<p class="lead">Volvamos a la idea inicial: entrenar un modelo pidiéndole al ordenador cuántico los pesos que minimizan la función de pérdida. Choca con cinco muros, cada uno suficiente por sí solo.</p>
+<div class="why">
+<div><h3>1. Leer cuesta</h3><p>Cada ejecución te da n bits. Un modelo de 7.000 millones de pesos a 16 bits son 112.000 millones de bits que sacar, y reconstruir amplitudes desconocidas requiere repetir el circuito un número enorme de veces (en general, exponencial).</p></div>
+<div><h3>2. Cargar datos cuesta</h3><p>Meter N números en un estado cuántico requiere del orden de N operaciones. Un dataset de entrenamiento de terabytes no "entra" en unos qubits de golpe, y no existe memoria cuántica (QRAM) a escala.</p></div>
+<div><h3>3. Optimizar no es buscar</h3><p>El descenso de gradiente aprovecha la estructura del problema. Buscar los pesos por fuerza bruta, incluso con la aceleración cuadrática de Grover, es absurdamente más lento. Mira la calculadora.</p></div>
+<div><h3>4. Velocidad bruta</h3><p>Una GPU moderna hace del orden de 10¹⁵ operaciones por segundo. Las puertas lógicas corregidas se esperan a ritmos de kHz a MHz, y la máquina objetivo de IBM para 2029 ejecutará circuitos de 100 millones de puertas. Generar un solo token de un LLM ya cuesta miles de millones de operaciones.</p></div>
+<div><h3>5. "Descuantización"</h3><p>Varias aceleraciones exponenciales propuestas para machine learning (por ejemplo, para sistemas de recomendación) se igualaron después con algoritmos clásicos inspirados en ellas. El trabajo de Ewin Tang (2018) es el ejemplo clásico.</p></div>
+</div>
+<div class="lab calc">
+<div>
+<h3>Calculadora de la fantasía</h3>
+<p class="note">Supongamos que buscamos los pesos óptimos probando todas las combinaciones, con la ayuda de Grover.</p>
+<div class="sl" style="grid-template-columns:7.5em minmax(0,1fr) 4.5em"><label for="ap">Parámetros</label><input id="ap" type="range" min="3" max="12" step="0.5" value="9"><output id="apo"></output></div>
+<div class="row" style="margin-top:8px"><label for="ab">Bits por peso</label><select id="ab"><option>4</option><option>8</option><option selected>16</option><option>32</option></select></div>
+</div>
+<div class="cmpb">
+<div><small>Combinaciones posibles de pesos</small><b id="c1"></b></div>
+<div class="bad"><small>Iteraciones de Grover (≈ raíz cuadrada)</small><b id="c2"></b></div>
+<div class="good"><small>Entrenamiento clásico con gradientes (regla aprox. 6 · parámetros · tokens, ~20 tokens por parámetro)</small><b id="c3"></b></div>
+<div><small>Para comparar: nanosegundos desde el Big Bang</small><b>≈ 10²⁶·⁶</b></div>
+</div>
+</div>
+<h3 style="margin-top:36px">Lo que sí puede pasar</h3>
+<div class="yes3">
+<div><h3>Datos para la IA científica</h3><p>La aplicación más sólida de la computación cuántica es simular química y materiales. Esos resultados pueden servir para entrenar modelos clásicos de descubrimiento de fármacos, catalizadores o baterías. Impacto indirecto, pero real.</p></div>
+<div><h3>La IA ayudando a lo cuántico</h3><p>Ya está pasando: redes neuronales que decodifican errores (AlphaQubit, de Google DeepMind, 2024), calibración automática de qubits, compilación de circuitos y decodificación en GPU en tiempo real.</p></div>
+<div><h3>Subrutinas e híbridos</h3><p>Muestreo de distribuciones difíciles, núcleos cuánticos y optimización variacional son investigación abierta. Puede haber nichos con ventaja, pero no hay prueba de aceleraciones generales para entrenar redes.</p></div>
+</div>
+<h3 style="margin-top:36px">Impacto esperable en esta década</h3>
+<p class="note">Valoración del autor de esta página a partir del estado actual de la investigación, no un dato.</p>
+<div class="imp" id="imp"></div>
+</div></section>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 28px}
+.gl div{padding:12px 0;border-bottom:1px solid var(--line)}.gl b{font:600 16px Outfit,sans-serif;display:block}.gl span{font-size:15px;color:var(--mut)}
+</style>
+<section class="band" id="glosario"><div class="wrap">
+<h2>Glosario de bolsillo</h2>
+<div class="gl" id="gl"></div>
+</div></section>
+
+<style>
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:20px}
+.links a{display:block;background:var(--pan);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink);border:2px solid transparent;transition:border-color .2s}
+.links a:hover{border-color:var(--blue)}.links b{font:600 17px Outfit,sans-serif;display:block;color:var(--blue)}.links span{font-size:14.5px;color:var(--mut)}
+footer{padding:32px max(5vw,16px);border-top:1px solid var(--line);color:var(--mut);font-size:14.5px}
+</style>
+<section class="band" id="aprender"><div class="wrap">
+<h2>Para seguir aprendiendo</h2>
+<p class="lead">Ordenado de más amable a más profundo. Si solo vas a hacer una cosa, juega con Quirk y luego lee Quantum Country.</p>
+<div class="links" id="links"></div>
+</div></section>
+<footer><div class="wrap">Recurso educativo de una sola página, sin dependencias de servidor: guárdalo como <code>index.html</code> en un repositorio y actívalo con GitHub Pages. Los datos de estado actual corresponden a diciembre de 2026; las hojas de ruta de las empresas son objetivos, no hechos.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf=(x,d=2)=>x.toLocaleString('es-ES',{maximumFractionDigits:d});
+const pc=x=>(x*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %';
+const ket=(i,n)=>{let s='';for(let q=0;q<n;q++)s+=(i>>q)&1;return s};
+const R=Math.SQRT1_2;
+const sample=p=>{let r=Math.random(),c=0;for(let i=0;i<p.length;i++){c+=p[i];if(r<c)return i}return p.length-1};
+const sup=x=>String(x).replace(/[0-9.,\-]/g,c=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹',',':'·','.':'·','-':'⁻'}[c]));
+const pow10=l=>'10'+sup(l>=1e4?Math.round(l).toLocaleString('es-ES'):(Math.round(l*10)/10).toString().replace('.',','));
+
+document.querySelectorAll('pre .copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.parentElement.innerText.replace(/^Copiar\s*/,'').replace(/^Copiado\s*/,'');try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(e){b.textContent='No disponible'}setTimeout(()=>b.textContent='Copiar',1500)}));
+
+/* ---------- Bloch ---------- */
+const B={th:Math.PI/3,ph:Math.PI/4,az:-0.5,drag:null,anim:null};
+const bg=$('#bg'),sTh=$('#th'),sPh=$('#ph');
+function proj(x,y,z){const ca=Math.cos(B.az),sa=Math.sin(B.az),x1=x*ca-y*sa,y1=x*sa+y*ca,e=0.38;return[x1*110,-(z*Math.cos(e)+y1*Math.sin(e))*110,-y1*Math.cos(e)+z*Math.sin(e)]}
+function curve(f,cls){let fr='',bk='';let p=proj(...f(0));for(let k=1;k<=72;k++){const q=proj(...f(k/72*2*Math.PI));const seg=`M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;if(p[2]+q[2]>=0)fr+=seg;else bk+=seg;p=q}return`<path d="${bk}" stroke="var(--blue)" stroke-width="1.2" fill="none" opacity=".3" stroke-dasharray="3 4"/><path d="${fr}" stroke="var(--blue)" stroke-width="1.6" fill="none" opacity=".75"/>`}
+function lab(x,y,z,t){const p=proj(x,y,z);return`<text x="${p[0].toFixed(1)}" y="${(p[1]+5).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" fill="var(--ink)" opacity="${p[2]<-0.2?.45:1}">${t}</text>`}
+function drawB(){
+const v=[Math.sin(B.th)*Math.cos(B.ph),Math.sin(B.th)*Math.sin(B.ph),Math.cos(B.th)];
+const o=proj(0,0,0),tip=proj(...v),sh=proj(v[0],v[1],0);
+let s=curve(t=>[Math.cos(t),Math.sin(t),0])+curve(t=>[Math.sin(t)*Math.cos(B.ph),Math.sin(t)*Math.sin(B.ph),Math.cos(t)]);
+for(const a of[[1,0,0],[0,1,0],[0,0,1]]){const p=proj(...a),n=proj(-a[0],-a[1],-a[2]);s+=`<line x1="${n[0]}" y1="${n[1]}" x2="${p[0]}" y2="${p[1]}" stroke="var(--mut)" stroke-width="1" opacity=".5"/>`}
+s+=lab(0,0,1.2,'|0⟩')+lab(0,0,-1.22,'|1⟩')+lab(1.25,0,0,'|+⟩')+lab(-1.25,0,0,'|−⟩')+lab(0,1.25,0,'|+i⟩');
+s+=`<line x1="${o[0]}" y1="${o[1]}" x2="${sh[0]}" y2="${sh[1]}" stroke="var(--coral)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/><line x1="${sh[0]}" y1="${sh[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="var(--coral)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>`;
+s+=`<line x1="${o[0]}" y1="${o[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/><circle cx="${tip[0]}" cy="${tip[1]}" r="8" fill="var(--coral)" stroke="var(--bg)" stroke-width="2"/>`;
+bg.innerHTML=s;
+const a=Math.cos(B.th/2),b=Math.sin(B.th/2),br=b*Math.cos(B.ph),bi=b*Math.sin(B.ph);
+const cx=(r,i)=>Math.abs(i)<0.005?nf(r):Math.abs(r)<0.005?nf(i)+'i':`(${nf(r)} ${i<0?'−':'+'} ${nf(Math.abs(i))}i)`;
+$('#ket').textContent=`|ψ⟩ = ${nf(a)}·|0⟩ + ${cx(br,bi)}·|1⟩`;
+$('#p0b').style.width=a*a*100+'%';$('#p1b').style.width=b*b*100+'%';$('#p0t').textContent=pc(a*a);$('#p1t').textContent=pc(b*b);
+sTh.value=Math.round(B.th*180/Math.PI);sPh.value=Math.round(B.ph*180/Math.PI);$('#tho').textContent=sTh.value+'°';$('#pho').textContent=sPh.value+'°';
+}
+sTh.addEventListener('input',()=>{B.th=sTh.value*Math.PI/180;drawB()});
+sPh.addEventListener('input',()=>{B.ph=sPh.value*Math.PI/180;drawB()});
+const pres=[['|0⟩',0,0],['|1⟩',180,0],['|+⟩',90,0],['|−⟩',90,180],['|+i⟩',90,90]];
+$('#presets').innerHTML=pres.map((p,i)=>`<button data-p="${i}" style="font-family:JetBrains Mono,monospace">${p[0]}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=pres[b.dataset.p];tween(p[1]*Math.PI/180,p[2]*Math.PI/180);$('#bmsg').textContent='Estado preparado: '+p[0]+'.'});
+function tween(th,ph){if(RM){B.th=th;B.ph=ph;drawB();return}const t0=performance.now(),a=B.th,b=B.ph;cancelAnimationFrame(B.anim);const st=t=>{const k=Math.min(1,(t-t0)/500),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;B.th=a+(th-a)*e;B.ph=b+(ph-b)*e;drawB();if(k<1)B.anim=requestAnimationFrame(st)};B.anim=requestAnimationFrame(st)}
+$('#meas1').addEventListener('click',()=>{const p0=Math.cos(B.th/2)**2,r=Math.random()<p0?0:1;tween(r?Math.PI:0,B.ph);$('#bmsg').innerHTML=`Ha salido <b>${r}</b> (tenía un ${pc(r?1-p0:p0)} de probabilidad). El estado ha colapsado a |${r}⟩: la superposición se ha perdido. Si mides otra vez, saldrá ${r} siempre.`});
+$('#meas100').addEventListener('click',()=>{const p0=Math.cos(B.th/2)**2;let c=0;for(let i=0;i<100;i++)if(Math.random()<p0)c++;$('#bmsg').innerHTML=`Preparando el mismo estado 100 veces: <b>${c}</b> ceros y <b>${100-c}</b> unos. Así es como se "ve" un estado cuántico: estimando probabilidades con muchas repeticiones.`});
+const svgB=$('#bloch');
+svgB.addEventListener('pointerdown',e=>{B.drag=[e.clientX,B.az];svgB.setPointerCapture(e.pointerId)});
+svgB.addEventListener('pointermove',e=>{if(!B.drag)return;B.az=B.drag[1]+(e.clientX-B.drag[0])*0.012;drawB()});
+svgB.addEventListener('pointerup',()=>B.drag=null);svgB.addEventListener('pointercancel',()=>B.drag=null);
+drawB();
+if(!RM){const spin=()=>{if(!B.drag&&document.visibilityState==='visible'){B.az+=0.0035;drawB()}requestAnimationFrame(spin)};requestAnimationFrame(spin)}
+
+/* ---------- Grover helper ---------- */
+function grov(n,mark,k){const N=1<<n,a=new Float64Array(N).fill(1/Math.sqrt(N));for(let j=0;j<k;j++){a[mark]*=-1;let m=0;for(const v of a)m+=v;m/=N;for(let i=0;i<N;i++)a[i]=2*m-a[i]}return a}
+
+/* ---------- Mito ---------- */
+const M={mode:0,c:Array(8).fill(0),t:0};
+const mp=()=>M.mode?Array.from(grov(3,5,2),v=>v*v):Array(8).fill(1/8);
+$('#tiles').innerHTML=Array.from({length:8},(_,i)=>`<div class="tile" id="t${i}"><b>${ket(i,3)}</b><div class="tb"><i></i></div><small>0 veces</small></div>`).join('');
+function drawM(flash){const p=mp();for(let i=0;i<8;i++){const t=$('#t'+i);t.querySelector('i').style.width=p[i]*100+'%';t.querySelector('small').textContent=M.c[i]+(M.c[i]===1?' vez':' veces');t.classList.toggle('flash',i===flash)}}
+function mMeas(k){const p=mp();let last;for(let j=0;j<k;j++){last=sample(p);M.c[last]++;M.t++}drawM(k===1?last:-1);
+$('#mmsg').innerHTML=k===1?`Ha salido <b>${ket(last,3)}</b>. Los otros siete valores han desaparecido del estado.`:`${M.t} mediciones en total. ${M.mode?'El 101 domina: el algoritmo ha concentrado la probabilidad antes de medir.':'Todos salen más o menos igual: la superposición sola no "elige" nada.'}`}
+$('#mm1').addEventListener('click',()=>mMeas(1));$('#mm100').addEventListener('click',()=>mMeas(100));
+$('#mmr').addEventListener('click',()=>{M.c.fill(0);M.t=0;drawM(-1);$('#mmsg').textContent='Contadores a cero.'});
+$('#mSup').addEventListener('click',()=>{M.mode=0;M.c.fill(0);M.t=0;$('#mSup').classList.add('on');$('#mGro').classList.remove('on');drawM(-1)});
+$('#mGro').addEventListener('click',()=>{M.mode=1;M.c.fill(0);M.t=0;$('#mGro').classList.add('on');$('#mSup').classList.remove('on');drawM(-1)});
+drawM(-1);
+
+/* ---------- Memoria ---------- */
+const units=['bytes','KB','MB','GB','TB','PB','EB','ZB','YB'];
+const ladder=[[10,'16 KB · una foto pequeña'],[30,'16 GB · la RAM de un portátil'],[45,'≈ 0,5 PB · un gran superordenador (aprox.)'],[74,'≈ 3·10²³ bytes · más que todos los datos almacenados por la humanidad (aprox.)'],[100,'≈ 2·10³¹ bytes · imposible por muchos órdenes de magnitud']];
+$('#ladder').innerHTML=ladder.map(l=>`<div><b>${l[0]} qubits</b><span>${l[1]}</span></div>`).join('');
+function drawMem(){const n=+$('#nq').value;$('#nqo').textContent=n;const by=16*2**n;let u=0,v=by;while(v>=1024&&u<8){v/=1024;u++}
+$('#memb').textContent=u===8&&v>=1024?pow10(Math.log10(by))+' bytes':nf(v,v<10?1:0)+' '+units[u];
+$('#mema').textContent=`2${sup(n)} = ${n<=20?(2**n).toLocaleString('es-ES'):'≈ '+pow10(n*Math.log10(2))} amplitudes complejas × 16 bytes cada una`;
+let k=0;ladder.forEach((l,i)=>{if(n>=l[0])k=i});document.querySelectorAll('#ladder span').forEach((s,i)=>s.classList.toggle('now',i===k&&n>=ladder[0][0]))}
+$('#nq').addEventListener('input',drawMem);drawMem();
+
+/* ---------- Bars component ---------- */
+function Bars(el,N,mode,n){el.classList.toggle('amp',mode==='amp');el.innerHTML='<div class="mean" style="display:none"></div>'+Array.from({length:N},(_,i)=>`<div class="bc" data-i="${i}"><div class="bz"><i></i></div>${n?`<b>${ket(i,n)}</b>`:''}<span></span></div>`).join('');
+const cols=[...el.querySelectorAll('.bc')],mean=el.querySelector('.mean');
+return{set(v,o={}){const H=cols[0].querySelector('.bz').clientHeight||180;cols.forEach((c,i)=>{const x=v[i],I=c.querySelector('i');
+if(mode==='amp'){const h=Math.min(1,Math.abs(x))*50;I.style.height=h+'%';I.style.bottom=(x>=0?50:50-h)+'%'}else{I.style.height=x*x*100+'%';I.style.bottom='0'}
+c.classList.toggle('neg',x<-1e-9);c.classList.toggle('hit',o.mark===i);c.querySelector('span').textContent=o.text?o.text(x,i):''});
+if(o.mean!=null){mean.style.display='block';mean.style.top=(H*(0.5-Math.max(-1,Math.min(1,o.mean))*0.5))+'px'}else mean.style.display='none'}}}
+
+/* ---------- Circuito ---------- */
+const C={n:3,cols:6,tool:'H',g:[],step:6,timer:null};
+const clearG=()=>{C.g=Array.from({length:3},()=>Array(6).fill(''))};clearG();
+function ap1(s,q,a,b,c,d){const m=1<<q;for(let i=0;i<s.length;i++)if(!(i&m)){const j=i|m,x=s[i],y=s[j];s[i]=a*x+b*y;s[j]=c*x+d*y}}
+function cnot(s,c,t){const mc=1<<c,mt=1<<t;for(let i=0;i<s.length;i++)if((i&mc)&&!(i&mt)){const j=i|mt,x=s[i];s[i]=s[j];s[j]=x}}
+function runC(k){const s=new Float64Array(8);s[0]=1;for(let c=0;c<k;c++)for(let q=0;q<3;q++){const t=C.g[q][c];if(t==='H')ap1(s,q,R,R,R,-R);else if(t==='X')ap1(s,q,0,1,1,0);else if(t==='Z')ap1(s,q,1,0,0,-1);else if(t==='C')cnot(s,q,(q+1)%3)}for(let i=0;i<8;i++)if(Math.abs(s[i])<1e-12)s[i]=0;return s}
+const tools=[['H','H'],['X','X'],['Z','Z'],['C','●'],['','Borrar']];
+$('#tools').innerHTML=tools.map(t=>`<button data-t="${t[0]}" class="${t[0]===C.tool?'on':''}">${t[1]}</button>`).join('');
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;C.tool=b.dataset.t;document.querySelectorAll('#tools button').forEach(x=>x.classList.toggle('on',x===b))});
+const cpres={'Vacío':[],'Superposición':[[0,0,'H']],'Bell':[[0,0,'H'],[0,1,'C']],'GHZ':[[0,0,'H'],[0,1,'C'],[1,2,'C']],'H·H = nada':[[0,0,'H'],[0,1,'H']],'H·Z·H = X':[[0,0,'H'],[0,1,'Z'],[0,2,'H']],'Todo':[[0,0,'H'],[1,0,'H'],[2,0,'H']]};
+$('#cpres').innerHTML='<span class="note">Ejemplos:</span>'+Object.keys(cpres).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('#cpres').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;clearG();cpres[b.dataset.k].forEach(([q,c,t])=>C.g[q][c]=t);C.step=6;$('#cstep').value=6;drawC()});
+const cb=Bars($('#cbars'),8,'prob',3);
+const svgC=$('#circ');const CW=70,X0=78,W=X0+6*CW+20,Y=q=>44+q*66;svgC.setAttribute('viewBox',`0 0 ${W} 222`);
+function drawC(){let s=`<rect x="${X0}" y="8" width="${C.step*CW}" height="206" rx="10" fill="var(--blue2)"/>`;
+for(let q=0;q<3;q++)s+=`<text x="8" y="${Y(q)+6}" font-family="JetBrains Mono,monospace" font-size="17" font-weight="600" fill="var(--ink)">q${q} |0⟩</text><line x1="${X0}" y1="${Y(q)}" x2="${W-10}" y2="${Y(q)}" stroke="var(--mut)" stroke-width="2"/>`;
+for(let c=0;c<6;c++){const x=X0+c*CW+CW/2;for(let q=0;q<3;q++){const t=C.g[q][c];if(t==='C'){const tq=(q+1)%3;s+=`<line x1="${x}" y1="${Y(q)}" x2="${x}" y2="${Y(tq)}" stroke="var(--blue)" stroke-width="3"/><circle cx="${x}" cy="${Y(q)}" r="8" fill="var(--blue)"/><circle cx="${x}" cy="${Y(tq)}" r="16" fill="var(--bg)" stroke="var(--blue)" stroke-width="3"/><path d="M${x-16} ${Y(tq)}H${x+16}M${x} ${Y(tq)-16}V${Y(tq)+16}" stroke="var(--blue)" stroke-width="3"/>`}}
+for(let q=0;q<3;q++){const t=C.g[q][c];if(t&&t!=='C')s+=`<rect x="${x-22}" y="${Y(q)-22}" width="44" height="44" rx="10" fill="${t==='Z'?'var(--coral)':'var(--blue)'}"/><text x="${x}" y="${Y(q)+8}" text-anchor="middle" font-family="Outfit,sans-serif" font-size="22" font-weight="700" fill="#fff">${t}</text>`}
+for(let q=0;q<3;q++)s+=`<rect class="cell" data-q="${q}" data-c="${c}" x="${x-CW/2+3}" y="${Y(q)-30}" width="${CW-6}" height="60" rx="8" tabindex="0" role="button" aria-label="Qubit ${q}, paso ${c+1}: ${C.g[q][c]||'vacío'}"/>`}
+svgC.innerHTML=s;$('#cstepo').textContent=C.step;
+const st=runC(C.step);cb.set(st,{text:x=>x===0?'':(x>0?'+':'−')+nf(Math.abs(x))})}
+function cellAct(t){if(!t)return;const q=+t.dataset.q,c=+t.dataset.c;C.g[q][c]=C.g[q][c]===C.tool?'':C.tool;if(C.tool==='C'){const tq=(q+1)%3;if(C.g[tq][c]==='C'&&C.g[q][c]==='C')C.g[tq][c]=''}C.step=6;$('#cstep').value=6;drawC();$('#cshot').textContent=''}
+svgC.addEventListener('click',e=>cellAct(e.target.closest('.cell')));
+svgC.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cellAct(e.target.closest('.cell'))}});
+$('#cstep').addEventListener('input',()=>{C.step=+$('#cstep').value;drawC()});
+$('#cplay').addEventListener('click',()=>{clearInterval(C.timer);C.step=0;$('#cstep').value=0;drawC();C.timer=setInterval(()=>{C.step++;$('#cstep').value=C.step;drawC();if(C.step>=6)clearInterval(C.timer)},RM?60:750)});
+$('#cshots').addEventListener('click',()=>{const p=Array.from(runC(C.step),v=>v*v),cnt=Array(8).fill(0);for(let i=0;i<1000;i++)cnt[sample(p)]++;const out=cnt.map((c,i)=>[ket(i,3),c]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);$('#cshot').innerHTML='Resultado de 1.000 ejecuciones: '+out.map(x=>`<b>${x[0]}</b>: ${x[1]}`).join(' · ')+'. Esto es lo único que te devuelve el hardware: un histograma.'});
+cpres['Bell'].forEach(([q,c,t])=>C.g[q][c]=t);drawC();
+
+/* ---------- Interferencia ---------- */
+const I={z:false,spy:false};
+function drawI(){const s=I.z?-1:1;const o0=I.spy?null:(.5+.5*s),o1=I.spy?null:(.5-.5*s);
+const col=v=>v<0?'var(--coral)':'var(--blue)';const amp=v=>(v<0?'−':'+')+'½';
+const contrib=[[0,0,.5],[0,1,.5],[1,0,.5*s],[1,1,-.5*s]];
+const yy=[70,210];let g=`<line x1="70" y1="140" x2="110" y2="140" stroke="var(--mut)"/><text x="18" y="146" class="k">|0⟩</text>`;
+g+=`<path d="M150 140 C190 140 190 ${yy[0]} 240 ${yy[0]}" stroke="var(--blue)"/><path d="M150 140 C190 140 190 ${yy[1]} 240 ${yy[1]}" stroke="${col(s)}"/>`;
+g+=`<line x1="240" y1="${yy[0]}" x2="360" y2="${yy[0]}" stroke="var(--blue)"/><line x1="240" y1="${yy[1]}" x2="360" y2="${yy[1]}" stroke="${col(s)}"/>`;
+g+=`<text x="250" y="${yy[0]-12}">|0⟩: +1/√2</text><text x="250" y="${yy[1]+30}" ${s<0?'fill="var(--coral)"':''}>|1⟩: ${s<0?'−':'+'}1/√2</text>`;
+if(I.z)g+=`<rect x="278" y="${yy[1]-20}" width="40" height="40" rx="9" fill="var(--coral)"/><text x="298" y="${yy[1]+8}" text-anchor="middle" class="bt">Z</text>`;
+if(I.spy)g+=`<g opacity=".9"><circle cx="335" cy="${yy[0]}" r="13" fill="var(--sun)"/><circle cx="335" cy="${yy[1]}" r="13" fill="var(--sun)"/><text x="335" y="${yy[0]-22}" text-anchor="middle" style="font-size:15px">medido</text></g>`;
+contrib.forEach(([f,t,v])=>{const y1=yy[f],y2=yy[t];g+=`<path d="M400 ${y1} C450 ${y1} 470 ${y2} 520 ${y2}" stroke="${I.spy?'var(--mut)':col(v)}" opacity="${I.spy?.5:1}"/>`;if(!I.spy){const mx=f===t?455:(t?440:440),my=f===t?y1-10:(y1+y2)/2+(t?-14:22);g+=`<text x="${mx}" y="${my}" style="font-size:16px" fill="${col(v)}">${amp(v)}</text>`}});
+g+=`<rect x="110" y="120" width="40" height="40" rx="9" class="box"/><text x="130" y="148" text-anchor="middle" class="bt">H</text>`;
+yy.forEach(y=>g+=`<rect x="360" y="${y-20}" width="40" height="40" rx="9" class="box"/><text x="380" y="${y+8}" text-anchor="middle" class="bt">H</text>`);
+[[0,o0],[1,o1]].forEach(([k,v])=>{const y=yy[k];const p=v==null?.5:v*v;g+=`<circle cx="545" cy="${y}" r="${8+p*16}" fill="${p<1e-9?'var(--line)':'var(--blue)'}"/><text x="575" y="${y-4}" class="k">|${k}⟩</text><text x="575" y="${y+20}" style="font-size:15px">${pc(p)}</text>`});
+$('#intf').innerHTML=g;
+$('#imsg').innerHTML=I.spy?'Al medir en medio, los caminos dejan de interferir: cada salida recibe probabilidades (que solo suman), no amplitudes. Resultado: 50 % / 50 %.':I.z?'Con Z, el camino inferior lleva signo −. Ahora es |0⟩ el que recibe +½ y −½ y se cancela: sale 1 siempre.':'Hacia |1⟩ llegan +½ y −½: interferencia destructiva. Hacia |0⟩, +½ y +½: constructiva. Sale 0 el 100 % de las veces.';
+$('#iz').classList.toggle('on',I.z);$('#ispy').classList.toggle('on',I.spy)}
+$('#iz').addEventListener('click',()=>{I.z=!I.z;drawI()});$('#ispy').addEventListener('click',()=>{I.spy=!I.spy;drawI()});drawI();
+
+/* ---------- Entrelazamiento ---------- */
+const E={ent:true,c:{'00':0,'01':0,'10':0,'11':0},h:[]};
+function drawE(){$('#tally').innerHTML=Object.entries(E.c).map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');$('#ehist').textContent=E.h.slice(-16).join('  ');$('#elink').classList.toggle('off',!E.ent)}
+function eMeas(k){let a,b;for(let i=0;i<k;i++){a=Math.random()<.5?0:1;b=E.ent?a:(Math.random()<.5?0:1);E.c[''+a+b]++;E.h.push(''+a+b)}$('#qa').textContent=a;$('#qb').textContent=b;drawE()}
+$('#e1').addEventListener('click',()=>eMeas(1));$('#e50').addEventListener('click',()=>eMeas(50));
+$('#er').addEventListener('click',()=>{for(const k in E.c)E.c[k]=0;E.h=[];$('#qa').textContent='?';$('#qb').textContent='?';drawE()});
+const eSet=v=>{E.ent=v;$('#eOn').classList.toggle('on',v);$('#eOff').classList.toggle('on',!v);$('#er').click()};
+$('#eOn').addEventListener('click',()=>eSet(true));$('#eOff').addEventListener('click',()=>eSet(false));drawE();
+
+/* ---------- Comparativa ---------- */
+const cmp=[['Unidad','Bit: 0 o 1','Qubit: superposición de 0 y 1 con amplitudes complejas'],['Estado de n unidades','n bits','2ⁿ amplitudes'],['Leer','Gratis, no destructivo, cuantas veces quieras','Destructivo; un resultado aleatorio por ejecución'],['Copiar','b = a, trivial','Imposible (teorema de no-clonación)'],['Operaciones','AND, OR… la mayoría irreversibles','Puertas unitarias, todas reversibles'],['Velocidad','Miles de millones de operaciones por segundo por núcleo','Puertas físicas de decenas de ns (superconductores) a cientos de µs (iones), aprox.'],['Errores','Prácticamente inexistentes','≈ 1 de cada 1.000 puertas físicas en las mejores máquinas'],['Entorno','Temperatura ambiente','Cerca del cero absoluto (~10 mK) o vacío y láseres'],['Programar','Lenguajes, depuradores, tests','Circuitos (Qiskit, Cirq, Q#…); sin depurador, se valida con estadística'],['Papel','Propósito general','Coprocesador especializado para ciertos problemas']];
+$('#cmp tbody').innerHTML=cmp.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ---------- Grover ---------- */
+const G={n:4,N:16,mark:11,a:null,k:0,ph:0,busy:false};let gb;
+const gopt=()=>Math.floor(Math.PI/4*Math.sqrt(G.N));
+function gInit(){G.N=1<<G.n;if(G.mark>=G.N)G.mark=G.N-1;gb=Bars($('#gbars'),G.N,'amp',G.n<=3?G.n:0);G.a=new Float64Array(G.N).fill(1/Math.sqrt(G.N));G.k=0;G.ph=0;$('#gopt').textContent=gopt();$('#gcl').textContent=nf(G.N/2);$('#gmsg').innerHTML=`Buscando el elemento <b>${ket(G.mark,G.n)}</b> entre ${G.N}. Empieza aplicando el oráculo.`;gDraw()}
+function gDraw(){let m=0;for(const v of G.a)m+=v;m/=G.N;gb.set(G.a,{mark:G.mark,mean:G.ph===1?m:null,text:G.N<=8?(x=>(x<0?'−':'')+nf(Math.abs(x))):null});$('#gk').textContent=G.k;$('#gp').textContent=pc(G.a[G.mark]**2);$('#gor').disabled=G.ph!==0;$('#gdi').disabled=G.ph!==1}
+function gOr(){G.a[G.mark]*=-1;G.ph=1;gDraw();$('#gmsg').innerHTML='Oráculo aplicado: la amplitud buscada es ahora negativa. La probabilidad no ha cambiado (el cuadrado de un negativo es positivo), pero la media ha bajado. Mira dónde queda la línea discontinua.'}
+function gDi(){let m=0;for(const v of G.a)m+=v;m/=G.N;for(let i=0;i<G.N;i++)G.a[i]=2*m-G.a[i];G.ph=0;G.k++;gDraw();const p=G.a[G.mark]**2,o=gopt();$('#gmsg').innerHTML=G.k<o?`Difusión: cada amplitud se ha reflejado respecto a la media. La buscada sube a ${pc(p)}. Quedan ${o-G.k} iteraciones para el óptimo.`:G.k===o?`¡Óptimo alcanzado! P = ${pc(p)} tras ${G.k} consultas; una búsqueda clásica necesitaría ${nf(G.N/2)} de media. Mide ahora.`:`Te has pasado del óptimo: la rotación sigue y la probabilidad cae (${pc(p)}). Por eso hay que saber cuántas iteraciones hacer.`}
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+async function gIt(){if(G.busy)return;G.busy=true;if(G.ph===0){gOr();await wait(650)}gDi();G.busy=false}
+$('#gor').addEventListener('click',()=>{if(!G.busy&&G.ph===0)gOr()});$('#gdi').addEventListener('click',()=>{if(!G.busy&&G.ph===1)gDi()});
+$('#git').addEventListener('click',gIt);
+$('#gauto').addEventListener('click',async()=>{if(G.k>=gopt())gInit();while(G.k<gopt()){await gIt();await wait(550)}});
+$('#gme').addEventListener('click',()=>{const r=sample(Array.from(G.a,v=>v*v));$('#gmsg').innerHTML=r===G.mark?`Medición: <b>${ket(r,G.n)}</b>. ¡Encontrado! En un ordenador real el estado ya se ha destruido; para otra búsqueda hay que empezar de cero.`:`Medición: <b>${ket(r,G.n)}</b>. No era el buscado (P de acierto era ${pc(G.a[G.mark]**2)}). En la práctica, compruebas el resultado con f(x) y, si falla, repites.`});
+$('#gre').addEventListener('click',gInit);
+$('#gn').addEventListener('change',()=>{G.n=+$('#gn').value;G.mark=Math.floor(Math.random()*(1<<G.n));gInit()});
+$('#gbars').addEventListener('click',e=>{const c=e.target.closest('.bc');if(!c||G.busy)return;G.mark=+c.dataset.i;gInit()});
+gInit();
+const qN=[[1e3,'mil'],[1e6,'un millón'],[1e9,'mil millones'],[1e12,'un billón']];
+$('#qbars').innerHTML=qN.map(([N,l])=>{const c=N/2,g=Math.PI/4*Math.sqrt(N);return`<div class="qrow"><b>N = ${l}</b><div class="qb"><div><i style="width:${Math.log10(c)/12*55}%"></i>Clásico: ${nf(c,0)}</div><div class="gq"><i style="width:${Math.log10(g)/12*55}%"></i>Grover: ${nf(g,0)}</div></div></div>`}).join('');
+
+/* ---------- Ventajas ---------- */
+const adv=[['Factorizar enteros (RSA)','Sub-exponencial (criba del cuerpo de números)','Polinómico (Shor)','Enorme, superpolinómica'],['Simular moléculas y materiales','Exponencial en general','Polinómico en muchos casos','Enorme: la aplicación más prometedora'],['Búsqueda sin estructura','O(N)','O(√N) (Grover)','Cuadrática'],['Sistemas lineales','≈ O(N)','O(log N) con muchas condiciones (HHL)','Exponencial con mucha letra pequeña'],['Optimización (rutas, horarios)','Heurísticas muy buenas','QAOA, annealing (heurísticas)','Sin demostrar'],['Ordenar una lista','O(N log N)','O(N log N)','Ninguna'],['Una web, una API, una base de datos','—','—','Ninguna']];
+$('#adv tbody').innerHTML=adv.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+/* ---------- Shor ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a;const mpow=(a,e,m)=>{let r=1;for(let i=0;i<e;i++)r=r*a%m;return r};
+function sFillA(){const N=+$('#sN').value;const opts=[];for(let a=2;a<N-1;a++)if(gcd(a,N)===1)opts.push(a);$('#sA').innerHTML=opts.map(a=>`<option ${a===7?'selected':''}>${a}</option>`).join('');sRun()}
+function sRun(){const N=+$('#sN').value,a=+$('#sA').value;const seq=[];let v=1;for(let x=1;x<=N;x++){v=v*a%N;seq.push(v);if(v===1)break}const r=seq.length;const show=[...seq,...seq].slice(0,Math.min(2*r,40));
+$('#schips').innerHTML=show.map((v,i)=>`<span class="${v===1?'one':(Math.floor(i/r)%2?'':'c0')}" title="${a}^${i+1} mod ${N}">${v}</span>`).join('');
+let msg=`${a}ˣ mod ${N} se repite cada <b>r = ${r}</b> pasos. `;
+if(r%2)msg+='El periodo es impar, así que este a no sirve: Shor elige otro a al azar y repite.';else{const h=mpow(a,r/2,N);if(h===N-1)msg+=`Mala suerte: ${a}^${r/2} ≡ −1 (mod ${N}). Hay que probar otro a.`;else{const f1=gcd(h-1,N),f2=gcd(h+1,N);msg+=`Calculamos ${a}^${r/2} mod ${N} = ${h}; mcd(${h}−1, ${N}) = <b>${f1}</b> y mcd(${h}+1, ${N}) = <b>${f2}</b>. Comprobación: ${f1} × ${f2} = ${f1*f2}.`}}
+$('#sres').innerHTML=msg}
+$('#sN').addEventListener('change',sFillA);$('#sA').addEventListener('change',sRun);sFillA();
+
+/* ---------- RSA ---------- */
+const rsa=[['2012','≈ 1.000 millones de qubits',1e9,''],['2019','≈ 20 millones',2e7,''],['2025','menos de 1 millón (≈ 1 semana de cálculo)',1e6,''],['2026','menos de 100.000 (afirmación de preprint)',1e5,'claim'],['Hoy','≈ 100–1.000 qubits físicos útiles',1e3,'today']];
+$('#rsa').innerHTML=rsa.map(r=>`<div class="${r[3]}"><b>${r[0]}</b><span style="width:${Math.max(30,Math.log10(r[2])/9*100)}%">${r[1]}</span></div>`).join('');
+
+/* ---------- Corrección de errores ---------- */
+const ch=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const PL=(p,d)=>{let s=0;for(let k=(d+1)/2;k<=d;k++)s+=ch(d,k)*p**k*(1-p)**(d-k);return s};
+const EC={r:0,f:0};const ds=[1,3,5,7,9,11,15,21];
+function drawEC(){const p=$('#ep').value/100,d=+$('#ed').value;$('#epo').textContent=pc(p);
+$('#pl').innerHTML=ds.map(x=>{const v=PL(p,x);const w=v<=0?0:Math.max(0,(Math.log10(v)+12)/12*100);return`<div class="plrow ${x===d?'sel':''}"><b>d = ${x}</b><div><i style="width:${w}%"></i></div><span>${v<1e-12?'< 10⁻¹²':v>=0.01?pc(v):pow10(Math.log10(v)).replace('10','≈ 10')}</span></div>`}).join('');
+$('#plmsg').innerHTML=p<.5?`Con p = ${pc(p)} (por debajo del umbral del 50 % de este código), cada copia extra reduce el fallo lógico. Barras en escala logarítmica.`:`Con p = ${pc(p)}, por encima del umbral: ¡añadir copias empeora las cosas! Por eso primero hay que tener qubits físicos suficientemente buenos.`}
+function ecRound(show){const p=$('#ep').value/100,d=+$('#ed').value;const f=Array.from({length:d},()=>Math.random()<p);const nf_=f.filter(Boolean).length,fail=nf_>d/2;EC.r++;if(fail)EC.f++;if(show)$('#edots').innerHTML=f.map(x=>`<i class="${x?'f':''}">${x?1:0}</i>`).join('');return[nf_,fail]}
+function ecMsg(last){$('#emsg').innerHTML=(last?`${last[0]} de ${$('#ed').value} copias se han estropeado → la mayoría dice <b>${last[1]?'1 (fallo lógico)':'0 (correcto)'}</b>. `:'')+`Acumulado: ${EC.f} fallos lógicos en ${EC.r.toLocaleString('es-ES')} rondas (${EC.r?pc(EC.f/EC.r):'—'}).`}
+$('#e1r').addEventListener('click',()=>ecMsg(ecRound(true)));
+$('#e1k').addEventListener('click',()=>{let l;for(let i=0;i<1000;i++)l=ecRound(i===999);ecMsg(null)});
+const ecReset=()=>{EC.r=0;EC.f=0;$('#edots').innerHTML='';drawEC();ecMsg(null)};
+$('#ep').addEventListener('input',ecReset);$('#ed').addEventListener('change',ecReset);ecReset();
+
+/* ---------- Hitos y tecnologías ---------- */
+const tl=[['1994','Peter Shor publica su algoritmo de factorización: el primer indicio serio de que un ordenador cuántico rompería RSA.'],['1996','Lov Grover publica su búsqueda con ventaja cuadrática.'],['2019','Google (Sycamore, 53 qubits) reclama "supremacía cuántica" en una tarea de muestreo aleatorio sin utilidad práctica.'],['2023','Harvard y QuEra ejecutan algoritmos sobre 48 qubits lógicos con átomos neutros.'],['Dic 2024','Google Willow (105 qubits): por primera vez, agrandar el código de corrección reduce el error lógico.'],['2025','IBM detalla su plan hacia Starling. Gidney (Google) estima RSA-2048 con menos de un millón de qubits ruidosos. Google presenta Quantum Echoes, un cálculo con ventaja verificable en una medida física (≈ 13.000× frente a un superordenador, según Google).'],['2026','Quantinuum Helios (98 qubits) ejecuta una computación tolerante a fallos con decodificación en GPU de NVIDIA, codificando 8 qubits lógicos en 30 físicos. Infleqtion entrelaza 30 qubits lógicos usando 80 físicos.'],['2029','Objetivo de IBM Starling: 200 qubits lógicos y circuitos de 100 millones de puertas.','fut']];
+$('#tl').innerHTML=tl.map(t=>`<div class="${t[2]||''}"><b>${t[0]}</b><p>${t[1]}</p></div>`).join('');
+const tech=[['Superconductores','Google, IBM, Rigetti. Rápidos (puertas de decenas de ns) y fabricables como chips, pero a ~10 mK y con conectividad limitada.'],['Iones atrapados','Quantinuum, IonQ. Fidelidades récord y conectividad total, pero puertas más lentas.'],['Átomos neutros','QuEra, Atom Computing, Infleqtion, Pasqal. Miles de átomos movibles con láseres; muy prometedores para corrección de errores.'],['Fotónicos','PsiQuantum, Xanadu. Funcionan casi a temperatura ambiente y apuestan por fábricas de chips convencionales.'],['Topológicos','Microsoft (Majorana 1). Prometen qubits protegidos de forma natural; resultados aún debatidos por la comunidad.']];
+$('#tech').innerHTML=tech.map(t=>`<div><b>${t[0]}</b><p>${t[1]}</p></div>`).join('');
+
+/* ---------- Calculadora IA ---------- */
+function drawAI(){const lp=+$('#ap').value,b=+$('#ab').value,P=10**lp;
+$('#apo').textContent=lp>=9?nf(P/1e9,1)+' mil M':lp>=6?nf(P/1e6,1)+' M':nf(P,0);
+const ls=b*P*Math.log10(2);$('#c1').textContent=pow10(ls);$('#c2').textContent=pow10(ls/2);$('#c3').textContent=pow10(Math.log10(120)+2*lp)+' operaciones'}
+$('#ap').addEventListener('input',drawAI);$('#ab').addEventListener('change',drawAI);drawAI();
+const imp=[['Entrenar LLMs',0,'Sin ruta conocida: carga de datos, lectura y velocidad lo impiden.'],['Inferencia diaria',0,'Las GPU seguirán haciéndolo; no hay motivo técnico para cambiarlo.'],['IA para ciencia',3,'Datos de simulación cuántica para entrenar modelos de química y materiales.'],['Seguridad de tus sistemas',4,'La migración post-cuántica ya es urgente, con o sin máquinas grandes.'],['IA aplicada a hardware cuántico',4,'Decodificadores y calibración con ML: ya en uso.']];
+$('#imp').innerHTML=imp.map(r=>`<div><b>${r[0]}</b><div class="m" aria-label="${r[1]} de 5">${[0,1,2,3,4].map(i=>`<i class="${i<r[1]?'on':''}"></i>`).join('')}</div><p>${r[2]}</p></div>`).join('');
+
+/* ---------- Glosario y enlaces ---------- */
+const gl=[['Amplitud','Número complejo asociado a cada resultado posible; su módulo al cuadrado es la probabilidad.'],['Superposición','Estado que es combinación lineal de varios estados base.'],['Medición','Lectura que devuelve un resultado al azar y colapsa el estado.'],['Puerta','Operación reversible (matriz unitaria) sobre uno o varios qubits.'],['Circuito','Secuencia de puertas y mediciones: el "programa" cuántico.'],['Shot','Una ejecución completa del circuito. Se lanzan miles para obtener estadística.'],['Entrelazamiento','Correlación entre qubits que no se puede describir qubit a qubit.'],['Interferencia','Suma de amplitudes que puede reforzarlas o cancelarlas.'],['Oráculo','Circuito que marca las soluciones (por ejemplo, cambiándoles el signo).'],['Decoherencia','Pérdida de la información cuántica por interacción con el entorno.'],['Qubit físico / lógico','Físico: el dispositivo real, ruidoso. Lógico: un qubit fiable codificado en muchos físicos.'],['NISQ','"Noisy Intermediate-Scale Quantum": la era actual de máquinas ruidosas sin corrección completa.'],['Tolerancia a fallos','Capacidad de computar con errores físicos corrigiéndolos más rápido de lo que aparecen.'],['Transpilación','Traducción del circuito a las puertas y conexiones reales de un chip concreto, insertando SWAPs donde haga falta.'],['Criostato','Refrigerador de dilución que enfría los chips superconductores a unos 10 mK.'],['Phase kickback','Truco por el que el resultado de un oráculo acaba en la fase del registro de entrada.'],['Algoritmo variacional','Circuito con parámetros que ajusta un optimizador clásico en bucle (VQE, QAOA).'],['Recocido cuántico','Optimización que deja evolucionar un sistema físico hacia su estado de mínima energía.'],['QKD','Distribución cuántica de claves: detecta espías porque medir perturba el estado.'],['Teleportación','Transferencia del estado de un qubit usando entrelazamiento y 2 bits clásicos; el original se destruye.'],['Criptografía post-cuántica','Algoritmos clásicos resistentes a ataques cuánticos (ML-KEM, ML-DSA…).']];
+$('#gl').innerHTML=gl.map(g=>`<div><b>${g[0]}</b><span>${g[1]}</span></div>`).join('');
+const links=[['Quirk','https://algassert.com/quirk','Simulador de circuitos en el navegador: arrastra puertas y mira el estado. El mejor juguete para empezar.'],['Quantum Country','https://quantum.country/','Ensayo interactivo de Andy Matuschak y Michael Nielsen, con repaso espaciado. Muy recomendable.'],['IBM Quantum Learning','https://learning.quantum.ibm.com/','Cursos gratuitos con Qiskit y acceso a hardware real en la nube.'],['Documentación de Qiskit','https://docs.quantum.ibm.com/','El SDK más usado para programar circuitos en Python.'],['Nielsen y Chuang','https://www.cambridge.org/highereducation/books/quantum-computation-and-quantum-information/01E10196D0A682A6AEFFEA52D53BE9AE','"Quantum Computation and Quantum Information": el libro de referencia.'],['Preskill, la era NISQ (2018)','https://arxiv.org/abs/1801.00862','El artículo que bautizó la etapa actual y explica qué esperar de ella.'],['Babbush et al., más allá de la ventaja cuadrática','https://arxiv.org/abs/2011.04149','Por qué Grover rara vez compensa con corrección de errores.'],['Ewin Tang, descuantización (2018)','https://arxiv.org/abs/1807.04271','El algoritmo clásico que igualó una aceleración cuántica para sistemas de recomendación.'],['Gidney, RSA-2048 con menos de un millón de qubits','https://arxiv.org/abs/2505.15917','La estimación de recursos de referencia (2025).'],['Hoja de ruta de IBM Quantum','https://www.ibm.com/quantum/blog/large-scale-ftqc','Plan hacia Starling (2029).'],['Google Willow','https://blog.google/technology/research/google-willow-quantum-chip/','Corrección de errores por debajo del umbral (2024).'],['Avances de 2026','https://interestingengineering.com/ai-robotics/7-quantum-computing-breakthroughs-that-made-headlines-in-2026','Resumen de los hitos del año, incluido Quantinuum Helios.']];
+$('#links').innerHTML=links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener"><b>${l[0]}</b><span>${l[2]}</span></a>`).join('');
+
+/* ---------- Paradigmas: pestañas ---------- */
+$('#ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('#ptabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.ptab>[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);if(b.dataset.t==='2')drawW()});
+
+/* Álgebra lineal */
+const LG={H:[[R,R],[R,-R]],X:[[0,1],[1,0]],Z:[[1,0],[0,-1]]},LV={'|0⟩':[1,0],'|1⟩':[0,1],'|+⟩':[R,R],'|−⟩':[R,-R]};
+const LA={g:'H',v:'|0⟩',tm:[]};
+const fm=v=>Math.abs(v)<1e-9?'0':(v<0?'−':'')+(Math.abs(Math.abs(v)-1)<1e-9?'1':Math.abs(Math.abs(v)-.5)<1e-9?'0,5':'0,71');
+$('#lag').innerHTML='<span class="note">Puerta:</span>'+Object.keys(LG).map(k=>`<button data-g="${k}" style="font-family:Outfit,sans-serif;font-size:18px">${k}</button>`).join('');
+$('#lav').innerHTML='<span class="note">Estado:</span>'+Object.keys(LV).map(k=>`<button data-v="${k}" style="font-family:JetBrains Mono,monospace">${k}</button>`).join('');
+function drawLA(hl){const M=LG[LA.g],v=LV[LA.v],r=[M[0][0]*v[0]+M[0][1]*v[1],M[1][0]*v[0]+M[1][1]*v[1]];
+const nm=Object.keys(LV).find(k=>Math.abs(LV[k][0]-r[0])<1e-9&&Math.abs(LV[k][1]-r[1])<1e-9)||'';
+const c=(x,on)=>`<span class="${on?'hl':''}">${fm(x)}</span>`;
+$('#lamx').innerHTML=`<span>${LA.g}</span><div class="m" style="grid-template-columns:repeat(2,auto)">${c(M[0][0],hl===0)}${c(M[0][1],hl===0)}${c(M[1][0],hl===1)}${c(M[1][1],hl===1)}</div><span>×</span><div class="m">${c(v[0],hl>=0)}${c(v[1],hl>=0)}</div><span>=</span><div class="m">${c(r[0],hl===0)}${c(r[1],hl===1)}</div><span>${nm?'= '+nm:''}</span>`;
+const line=i=>`fila ${i+1}: ${fm(M[i][0])}·${fm(v[0])} + ${fm(M[i][1])}·${fm(v[1])} = ${fm(r[i])}`;
+$('#lawk').innerHTML=(hl===-1?[0,1]:hl===0?[0]:[0,1]).map(line).join('<br>');
+document.querySelectorAll('#lag button').forEach(b=>b.classList.toggle('on',b.dataset.g===LA.g));document.querySelectorAll('#lav button').forEach(b=>b.classList.toggle('on',b.dataset.v===LA.v))}
+function animLA(){LA.tm.forEach(clearTimeout);if(RM){drawLA(-1);return}drawLA(0);LA.tm=[setTimeout(()=>drawLA(1),900),setTimeout(()=>drawLA(-1),1800)]}
+$('#lag').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){LA.g=b.dataset.g;animLA()}});
+$('#lav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){LA.v=b.dataset.v;animLA()}});
+drawLA(-1);
+
+/* Probabilidad vs amplitud */
+const PA={k:0};
+function drawPA(){const coin=PA.k===0?[1,0]:[.5,.5],amp=PA.k%2===0?[1,0]:[R,R];
+const rows=p=>p.map((x,i)=>`<div class="pbar ${i?'one':''}"><span>P(${i})</span><div><i style="width:${x*100}%"></i></div><span>${pc(x)}</span></div>`).join('');
+$('#pcl').innerHTML=rows(coin);$('#pqu').innerHTML=rows(amp.map(a=>a*a));
+const seq=f=>Array.from({length:Math.min(PA.k+1,7)},(_,i)=>f(i)).join(' → ')+(PA.k>6?' …':'');
+$('#pclh').textContent='Historial: '+seq(i=>i?'50/50':'100/0');
+$('#pquh').textContent='Amplitudes: '+seq(i=>i%2?'(0,71; 0,71)':'(1; 0)');
+$('#pmsg').innerHTML=PA.k===0?'Los dos empiezan en 0 con certeza. Aplica la operación.':PA.k%2?'Tras un número impar de pasos, ambos dan 50/50. Desde fuera son indistinguibles.':'La moneda sigue en 50/50: la aleatoriedad clásica solo se acumula. El qubit vuelve a 0 con certeza, porque las dos contribuciones a |1⟩, +½ y −½, se han cancelado.'}
+$('#pstep').addEventListener('click',()=>{PA.k++;drawPA()});$('#preset').addEventListener('click',()=>{PA.k=0;drawPA()});drawPA();
+
+/* Ondas */
+const WV={d:60,t:0},wv=$('#wave');
+function drawW(){const d=WV.d*Math.PI/180;let a='',b='',s='';for(let i=0;i<=120;i++){const x=i*5,ph=i/120*4*Math.PI-WV.t,ya=Math.sin(ph),yb=Math.sin(ph+d);a+=(i?'L':'M')+x+' '+(72-ya*36).toFixed(1);b+=(i?'L':'M')+x+' '+(72-yb*36).toFixed(1);s+=(i?'L':'M')+x+' '+(182-(ya+yb)/2*36).toFixed(1)}
+wv.innerHTML=`<line x1="0" y1="72" x2="600" y2="72" stroke="var(--line)"/><line x1="0" y1="182" x2="600" y2="182" stroke="var(--line)"/><path d="${a}" stroke="var(--blue)" stroke-width="3" fill="none"/><path d="${b}" stroke="var(--coral)" stroke-width="3" fill="none" opacity=".85"/><path d="${s}" stroke="var(--ink)" stroke-width="4" fill="none"/><text x="10" y="24" font-size="17" font-weight="600" fill="var(--mut)">Camino A y camino B</text><text x="10" y="138" font-size="17" font-weight="600" fill="var(--mut)">Suma: lo que llega a la salida</text>`;
+const am=Math.abs(Math.cos(d/2));$('#wr').innerHTML=`Amplitud resultante: <b>${nf(am)}</b> · probabilidad relativa: <b>${pc(am*am)}</b>. ${am>.95?'Interferencia constructiva.':am<.05?'Interferencia destructiva: se anulan.':''}`;$('#wdo').textContent=WV.d+'°'}
+$('#wd').addEventListener('input',()=>{WV.d=+$('#wd').value;drawW()});drawW();
+if(!RM){const wl=()=>{const p=wv.closest('[data-p]');if(p&&!p.hidden&&document.visibilityState==='visible'){WV.t+=0.05;drawW()}requestAnimationFrame(wl)};requestAnimationFrame(wl)}
+
+/* Toffoli */
+const T={i:[1,1,0]};
+function drawT(m){const[a,b,c]=T.i,o=[a,b,c^(a&b)];['ta','tb','tc'].forEach((id,k)=>{$('#'+id).textContent=T.i[k];$('#'+id).classList.toggle('on',!!T.i[k])});['oa','ob','oc'].forEach((id,k)=>$('#'+id).textContent=o[k]);
+$('#tmsg').innerHTML=m||(a&&b?'a y b valen 1, así que c se invierte. a y b salen intactos: siempre puedes reconstruir la entrada.':'a·b = 0, así que c pasa sin cambios. Nada se ha perdido.')}
+['ta','tb','tc'].forEach((id,k)=>$('#'+id).addEventListener('click',()=>{T.i[k]^=1;drawT()}));
+$('#tagain').addEventListener('click',()=>{const[a,b,c]=T.i;T.i=[a,b,c^(a&b)];drawT('La salida anterior es ahora la entrada. Fíjate: si la vuelves a aplicar, regresas al principio. Toffoli es su propia inversa.')});drawT();
+
+/* ---------- Deutsch ---------- */
+const DF=[[0,0,'Constante 0'],[1,1,'Constante 1'],[0,1,'Identidad'],[1,0,'Negación']];
+const D={f:2,hid:false,k:0,q:[null,null]};const dB=Bars($('#dbars'),4,'amp',2);
+function dState(k){const f=DF[D.f];let s=[0,0,1,0];if(k>=1){ap1(s,0,R,R,R,-R);ap1(s,1,R,R,R,-R)}if(k>=2){const n=[0,0,0,0];for(let i=0;i<4;i++){const x=i&1,y=i>>1;n[x|((y^f[x])<<1)]=s[i]}s=n}if(k>=3)ap1(s,0,R,R,R,-R);return s.map(v=>Math.abs(v)<1e-12?0:v)}
+const kind=()=>DF[D.f][0]===DF[D.f][1]?'constante':'balanceada';
+function drawD(){$('#dfc').innerHTML=DF.map((f,i)=>`<button data-f="${i}" class="${!D.hid&&i===D.f?'on':''}">${f[2]}<small>f(0)=${f[0]} · f(1)=${f[1]}</small></button>`).join('');
+const s=dState(Math.min(D.k,3));dB.set(s,{text:x=>x===0?'':(x<0?'−':'+')+fm(Math.abs(x))});
+const st=['Estado inicial |x=0, y=1⟩.','H en ambos: x en superposición de 0 y 1, y en |−⟩. Cuatro amplitudes de ±½.','Una sola llamada al oráculo: |x,y⟩ → |x, y⊕f(x)⟩. Como y está en |−⟩, el efecto es un signo (−1)^f(x) sobre x. Mira qué barras han cambiado de signo.',`H sobre x: las fases interfieren. Toda la probabilidad está ahora en x = ${s[1]||s[3]?1:0}.`,`Medimos x: sale <b>${s[1]||s[3]?1:0}</b>, así que la función es <b>${s[1]||s[3]?'balanceada':'constante'}</b>${D.hid?' (y era: '+DF[D.f][2]+')':''}. Con una consulta y con certeza.`];
+$('#dqm').innerHTML=st[D.k];$('#dnext').disabled=D.k>=4;
+const q=D.q;$('#dcl').innerHTML=q[0]==null&&q[1]==null?'Aún no has consultado nada.':q[0]!=null&&q[1]!=null?`f(0) = ${q[0]}, f(1) = ${q[1]}: es <b>${q[0]===q[1]?'constante':'balanceada'}</b>. Han hecho falta 2 consultas.`:`f(${q[0]!=null?0:1}) = ${q[0]!=null?q[0]:q[1]}. Con una sola consulta no puedes saberlo: la otra salida podría ser 0 o 1.`}
+function dReset(){D.k=0;D.q=[null,null];drawD()}
+$('#dfc').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;D.f=+b.dataset.f;D.hid=false;dReset()});
+$('#dhid').addEventListener('click',()=>{D.f=Math.floor(Math.random()*4);D.hid=true;dReset()});
+$('#dq0').addEventListener('click',()=>{D.q[0]=DF[D.f][0];drawD()});$('#dq1').addEventListener('click',()=>{D.q[1]=DF[D.f][1];drawD()});
+$('#dnext').addEventListener('click',()=>{if(D.k<4){D.k++;drawD()}});$('#dres').addEventListener('click',dReset);drawD();
+
+/* ---------- BB84 ---------- */
+const BB={eve:false};const rb=()=>Math.random()<.5?0:1;const sym=(b,B)=>B?(b?'⤡':'⤢'):(b?'↕':'↔');
+function bbRun(n){const r=[];for(let i=0;i<n;i++){const ab=rb(),aB=rb();let pb=ab,pB=aB,eB=null;if(BB.eve){eB=rb();pb=eB===aB?ab:rb();pB=eB}const bB=rb(),bb=bB===pB?pb:rb();r.push({ab,aB,eB,bB,bb,keep:aB===bB,err:aB===bB&&bb!==ab})}return r}
+function bbShow(n){const r=bbRun(n),kept=r.filter(x=>x.keep),er=kept.filter(x=>x.err).length;
+if(n<=16){const bs=x=>x?'×':'+';const rows=[['Bit de Alice',x=>x.ab],['Base de Alice',x=>bs(x.aB)],['Fotón enviado',x=>sym(x.ab,x.aB)],...(BB.eve?[['Base de Eva',x=>bs(x.eB)]]:[]),['Base de Bob',x=>bs(x.bB)],['Bit de Bob',x=>x.bb],['¿Misma base?',x=>x.keep?'sí':'no'],['Clave',x=>x.keep?x.bb:'']];
+$('#bbt').innerHTML=rows.map(([l,f],ri)=>`<tr><th>${l}</th>${r.map(x=>`<td class="${ri>=rows.length-2?(x.keep?(x.err?'x':'k'):'d'):''}">${f(x)}</td>`).join('')}</tr>`).join('')}
+$('#bbkept').textContent=kept.length.toLocaleString('es-ES')+' de '+n.toLocaleString('es-ES');$('#bberr').textContent=er.toLocaleString('es-ES');$('#bbrate').textContent=kept.length?pc(er/kept.length):'—';
+$('#bbmsg').innerHTML=BB.eve?`Con Eva en medio, aproximadamente el 25 % de los bits de la clave salen mal: la mitad de las veces mide en la base equivocada y, en ese caso, Bob acierta solo por azar. Alice y Bob sacrifican una muestra de la clave, ven el error y la descartan. ${n<=16?'Las casillas rojas son los errores.':''}`:`Sin espía, cuando las bases coinciden, los bits de Alice y Bob coinciden siempre (0 % de error). Se descarta alrededor de la mitad de los bits, los de bases distintas.`}
+const bbSet=v=>{BB.eve=v;$('#bbn').classList.toggle('on',!v);$('#bbe').classList.toggle('on',v);bbShow(16)};
+$('#bbn').addEventListener('click',()=>bbSet(false));$('#bbe').addEventListener('click',()=>bbSet(true));
+$('#bb16').addEventListener('click',()=>bbShow(16));$('#bbk').addEventListener('click',()=>bbShow(10000));bbShow(16);
+
+/* ---------- Criostato ---------- */
+{const pl=[[40,240,'300 K','temperatura ambiente'],[110,212,'50 K','primer escudo térmico'],[180,184,'4 K','como el helio líquido'],[245,156,'≈ 0,8 K','etapa "still"'],[305,128,'≈ 100 mK','placa fría'],[365,100,'≈ 10 mK','cámara de mezcla: el chip']];
+const cx=140;let s=`<defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#f6d27a"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#a8781f"/></linearGradient></defs>`;
+s+=`<rect x="14" y="20" width="252" height="440" rx="26" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="6 6" opacity=".6"/>`;
+for(let i=0;i<pl.length-1;i++){const[y,,]=pl[i],[y2,w2]=pl[i+1];for(const sx of[-1,1])s+=`<rect x="${cx+sx*(w2/2-12)-3}" y="${y+14}" width="6" height="${y2-y-14}" fill="#c99a45"/>`}
+for(const k of[-1,0,1]){let d=`M${cx+k*34} ${54}`;for(let i=0;i<pl.length-1;i++){const y=pl[i][0]+14,y2=pl[i+1][0],x=cx+k*(34-i*5),x2=cx+k*(34-(i+1)*5);d+=` C${x+14} ${y+(y2-y)*.35} ${x2-14} ${y+(y2-y)*.65} ${x2} ${y2}`}s+=`<path d="${d}" stroke="#c4763a" stroke-width="3.5" fill="none"/>`}
+pl.forEach(([y,w,t,dsc])=>{s+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="14" rx="4" fill="url(#gold)"/><rect x="${cx-w/2}" y="${y+10}" width="${w}" height="4" rx="2" fill="#8d6417"/><line x1="${cx+w/2+6}" y1="${y+7}" x2="286" y2="${y+7}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="2 4"/><text x="294" y="${y+6}" class="t">${t}</text><text x="294" y="${y+26}" class="s">${dsc}</text>`});
+s+=`<rect x="${cx-24}" y="383" width="48" height="30" rx="4" fill="#23272f"/><rect x="${cx-14}" y="391" width="28" height="14" rx="2" fill="#6f8cff"/><text x="${cx}" y="438" text-anchor="middle" class="s">chip de qubits</text>`;
+$('#cryo').innerHTML=s}
+
+/* ---------- Enrutado ---------- */
+const RG={a:0,b:8,nx:'a'};const gpos=i=>[55+(i%3)*110,55+Math.floor(i/3)*110];
+function rpath(a,b){const pr=Array(9).fill(-1),q=[a];pr[a]=a;while(q.length){const u=q.shift();const r=Math.floor(u/3),c=u%3;for(const[dr,dc]of[[0,1],[1,0],[0,-1],[-1,0]]){const nr=r+dr,nc=c+dc;if(nr<0||nr>2||nc<0||nc>2)continue;const v=nr*3+nc;if(pr[v]<0){pr[v]=u;q.push(v)}}}const p=[b];while(p[0]!==a)p.unshift(pr[p[0]]);return p}
+function drawRG(){const p=RG.a===RG.b?[RG.a]:rpath(RG.a,RG.b);const on=(u,v)=>{const i=p.indexOf(u);return i>=0&&(p[i+1]===v||p[i-1]===v)};let s='';
+for(let i=0;i<9;i++){const[x,y]=gpos(i);if(i%3<2){const[x2]=gpos(i+1);s+=`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on(i,i+1)?'var(--sun)':'var(--line)'}" stroke-width="${on(i,i+1)?8:5}" stroke-linecap="round"/>`}if(i<6){const[,y2]=gpos(i+3);s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y2}" stroke="${on(i,i+3)?'var(--sun)':'var(--line)'}" stroke-width="${on(i,i+3)?8:5}" stroke-linecap="round"/>`}}
+for(let i=0;i<9;i++){const[x,y]=gpos(i);const end=i===RG.a||i===RG.b,mid=!end&&p.includes(i);s+=`<circle cx="${x}" cy="${y}" r="28" data-n="${i}" tabindex="0" role="button" aria-label="Qubit ${i}" fill="${end?'var(--blue)':mid?'var(--sunbg)':'var(--bg)'}" stroke="${end?'var(--blue)':mid?'var(--sun)':'var(--mut)'}" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="17" font-weight="600" fill="${end?'#fff':'var(--ink)'}" pointer-events="none">Q${i}</text>`}
+$('#grid9').innerHTML=s;const sw=Math.max(0,p.length-2),n2=1+3*sw;
+$('#rgm').innerHTML=RG.a===RG.b?'Elige dos qubits distintos.':sw===0?`Q${RG.a} y Q${RG.b} son vecinos: basta 1 CNOT.`:`Q${RG.a} y Q${RG.b} no están conectados. El compilador inserta <b>${sw} SWAP${sw>1?'s':''}</b> (3 CNOT cada uno): <b>${n2} puertas de dos qubits</b> en lugar de 1. Si cada una acierta el 99,5 % (aprox.), la probabilidad de que todo salga bien baja al ${pc(.995**n2)}.`}
+const rgPick=t=>{if(!t)return;const n=+t.dataset.n;if(RG.nx==='a'){RG.a=n;RG.nx='b'}else{RG.b=n;RG.nx='a'}drawRG()};
+$('#grid9').addEventListener('click',e=>rgPick(e.target.closest('[data-n]')));$('#grid9').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rgPick(e.target.closest('[data-n]'))}});drawRG();
+
+/* ---------- Decoherencia ---------- */
+const deco=[['Superconductores','≈ 100 µs de coherencia · ≈ 50 ns por puerta',2e3],['Iones atrapados','≈ 1 s de coherencia · ≈ 100 µs por puerta',1e4],['Tu CPU (referencia)','un bit en RAM no "se olvida" mientras tenga energía; miles de millones de operaciones por segundo',1e9]];
+$('#deco').innerHTML=deco.map(d=>`<div><b>${d[0]}</b><div class="tr"><i style="width:${Math.max(20,Math.log10(d[2])/9*100)}%">≈ ${d[2]>=1e9?'∞':d[2].toLocaleString('es-ES')} puertas</i></div><small>${d[1]}</small></div>`).join('');
+
+/* ---------- VQE ---------- */
+const V={th:.3,h:[],shots:0,last:null};
+const estZ=(th,S)=>{const p0=Math.cos(th/2)**2;let n0=0;for(let i=0;i<S;i++)if(Math.random()<p0)n0++;V.shots+=S;return(2*n0-S)/S};
+const deg=t=>Math.round(t*180/Math.PI)+'°';
+function drawV(){const X=t=>40+t/(2*Math.PI)*540,Y=e=>24+(1-e)/2*190;let d='';for(let i=0;i<=120;i++){const t=i/120*2*Math.PI;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(Math.cos(t)).toFixed(1)}
+let s=`<line x1="40" y1="${Y(0)}" x2="580" y2="${Y(0)}" stroke="var(--line)"/><line x1="40" y1="214" x2="580" y2="214" stroke="var(--line)"/>`;
+[[0,'0°'],[Math.PI,'180°'],[2*Math.PI,'360°']].forEach(([t,l])=>s+=`<text x="${X(t)}" y="242" text-anchor="middle">${l}</text>`);
+s+=`<path d="${d}" stroke="var(--blue)" stroke-width="3" fill="none"/><text x="${X(Math.PI)+22}" y="${Y(-1)-8}" style="fill:var(--blue)">mínimo</text><text x="46" y="20">coste ⟨Z⟩</text>`;
+V.h.forEach(([t,e],i)=>s+=`<circle cx="${X(t).toFixed(1)}" cy="${Y(e).toFixed(1)}" r="4" fill="var(--mut)" opacity="${.25+.75*(i+1)/V.h.length}"/>`);
+s+=`<circle cx="${X(V.th)}" cy="${Y(Math.cos(V.th))}" r="10" fill="var(--coral)" stroke="var(--bg)" stroke-width="3"/>`;
+$('#vq').innerHTML=s;$('#vth').textContent=deg(V.th);$('#vce').textContent=V.last==null?'—':nf(V.last);$('#vct').textContent=nf(Math.cos(V.th));$('#vev').textContent=V.shots.toLocaleString('es-ES')}
+function vStep(){const S=+$('#vs').value;const g=(estZ(V.th+Math.PI/2,S)-estZ(V.th-Math.PI/2,S))/2;V.th=((V.th-.6*g)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);V.last=estZ(V.th,S);V.h.push([V.th,V.last]);drawV();
+$('#vmsg').innerHTML=Math.abs(V.th-Math.PI)<.1?`Muy cerca del mínimo. Con ${S} shots por evaluación, ${S<100?'el coste estimado salta mucho: el ruido de muestreo es grande.':'la estimación es bastante estable, pero cada paso cuesta '+(3*S).toLocaleString('es-ES')+' shots.'}`:'Cada punto gris es el coste estimado en un paso; el rojo, la posición actual sobre la curva real.'}
+let vBusy=false;
+$('#vstep').addEventListener('click',vStep);
+$('#vtrain').addEventListener('click',async()=>{if(vBusy)return;vBusy=true;for(let i=0;i<25;i++){vStep();await wait(120)}vBusy=false});
+$('#vreset').addEventListener('click',()=>{V.th=.3;V.h=[];V.shots=0;V.last=null;drawV();$('#vmsg').textContent='Empezamos en θ ≈ 17°, cerca del máximo del coste.'});
+$('#vs').addEventListener('change',()=>$('#vreset').click());$('#vreset').click();
+
+/* ---------- Recocido ---------- */
+const AN={E:[],x:8,busy:false,arc:''};for(let i=0;i<300;i++){const x=i/299;AN.E.push(2.4*(x-.68)**2+.2*Math.sin(38*x)+.09*Math.sin(91*x))}
+const aMin=Math.min(...AN.E),aMax=Math.max(...AN.E),aG=AN.E.indexOf(aMin);const AX=i=>10+i/299*580,AY=e=>215-(e-aMin)/(aMax-aMin)*170;
+function drawAN(){let d=`M${AX(0)} 262`;AN.E.forEach((e,i)=>d+=`L${AX(i).toFixed(1)} ${AY(e).toFixed(1)}`);d+=`L${AX(299)} 262Z`;
+$('#land').innerHTML=`<path d="${d}" fill="var(--pan2)" stroke="var(--ink)" stroke-width="2.5"/><text x="${AX(aG)}" y="${AY(aMin)+34}" text-anchor="middle" style="fill:var(--blue);font-weight:600">mínimo global</text><path d="${AN.arc}" stroke="var(--coral)" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/><circle cx="${AX(AN.x)}" cy="${AY(AN.E[AN.x])-11}" r="11" fill="var(--coral)" stroke="var(--bg)" stroke-width="2"/><text x="14" y="24">energía (coste) →  más bajo es mejor</text>`}
+const anEnd=()=>{const ok=Math.abs(AN.x-aG)<6;$('#anm').innerHTML=`Final: coste ${nf(AN.E[AN.x])} (el mínimo global es ${nf(aMin)}). ${ok?'Ha llegado al mínimo global.':'Se ha quedado atrapada en un mínimo local. Prueba otra vez: el recocido simulado es aleatorio.'}`;AN.busy=false};
+$('#anS').addEventListener('click',async()=>{if(AN.busy)return;AN.busy=true;AN.x=8;AN.arc='';const n=500;for(let k=0;k<n;k++){const T=.25*(1-k/n)**2+1e-4;const j=Math.max(0,Math.min(299,AN.x+Math.round((Math.random()*2-1)*8)));const dE=AN.E[j]-AN.E[AN.x];if(dE<0||Math.random()<Math.exp(-dE/T))AN.x=j;if(!RM&&k%3===0){drawAN();await wait(16)}}drawAN();anEnd()});
+$('#anQ').addEventListener('click',async()=>{if(AN.busy)return;AN.busy=true;AN.x=8;AN.arc='';drawAN();for(;;){let b=AN.x;for(let j=Math.max(0,AN.x-60);j<=Math.min(299,AN.x+60);j++)if(AN.E[j]<AN.E[b])b=j;if(b===AN.x)break;const y1=AY(AN.E[AN.x])-11,y2=AY(AN.E[b])-11;AN.arc+=`M${AX(AN.x)} ${y1}Q${(AX(AN.x)+AX(b))/2} ${Math.min(y1,y2)-10} ${AX(b)} ${y2}`;AN.x=b;drawAN();await wait(600)}anEnd();$('#anm').innerHTML+=' Las líneas discontinuas son "saltos" a través de las barreras en lugar de por encima.'});
+$('#anR').addEventListener('click',()=>{if(AN.busy)return;AN.x=8;AN.arc='';drawAN();$('#anm').textContent='La bola empieza a la izquierda, lejos del mínimo global.'});$('#anR').click();
+}
+</script>
+</body>
+</html>
