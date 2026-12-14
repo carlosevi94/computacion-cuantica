@@ -10,11 +10,14 @@ Web educativa e interactiva que explica la computación cuántica a ingenieros d
 - El qubit y la esfera de Bloch (interactiva, con medición)
 - Cuatro formas de pensarlo: álgebra lineal, probabilidad frente a amplitud, ondas y código reversible
 - Por qué n qubits ocupan 2ⁿ números (calculadora de memoria)
+- Qué se puede hacer con N qubits, de 1 a un millón
+- Guía de puertas cuánticas: explorador en la esfera de Bloch, puertas de varios qubits, equivalencias y un sumador cuántico
 - Editor de circuitos de 3 qubits (H, X, Z, CNOT) con ejecución paso a paso
 - Interferencia, entrelazamiento y el algoritmo de Deutsch
+- Bernstein–Vazirani: un algoritmo completo de principio a fin
 - Comparativa CPU frente a QPU
 - Algoritmo de Grover paso a paso, con su letra pequeña
-- Shor, la búsqueda de periodo y las estimaciones para romper RSA-2048
+- Shor paso a paso: ejemplo a mano, laboratorio con QFT y fracciones continuas, y los algoritmos que han abaratado romper RSA-2048
 - Criptografía cuántica (BB84) y teleportación
 - Hardware: del código al criostato, enrutado en el chip y decoherencia
 - Corrección de errores y estado actual (diciembre de 2026)
