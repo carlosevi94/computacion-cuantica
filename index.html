@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Computación cuántica para devs</title>
+<title>Entendiendo los Qubits y la computación cuántica</title>
 <meta name="claude:search" content="Web educativa e interactiva que explica la computación cuántica a ingenieros de software: qubits, puertas cuánticas, circuitos, interferencia, entrelazamiento, Deutsch, Bernstein-Vazirani, Grover y Shor paso a paso, qué se puede hacer con N qubits, criptografía, hardware, corrección de errores e impacto en la IA. Fondo blanco con laboratorios animados de botones y deslizadores, al estilo de un curso interactivo de ciencias.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,18 +49,59 @@ table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left
 <body>
 
 <style>
-header{border-bottom:1px solid var(--line);background:var(--bg);z-index:10;padding-inline:max(5vw,16px)}
-header .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
-.brand{flex:none;font:800 19px Outfit,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:8px}.brand svg{flex:none}
-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;border-radius:10px}nav a:hover{background:var(--pan);color:var(--ink)}
-@media(min-width:900px){header{position:sticky;top:0}}
-@media(max-width:700px){header .wrap{flex-direction:column;align-items:stretch;gap:0;padding-top:10px}}
+header{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);background:var(--bg);padding-inline:max(5vw,16px)}
+header .bar{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:20px;min-height:60px}
+.brand{font:700 17px/1.15 Outfit,sans-serif;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand svg{flex:none}
+#where{max-width:1160px;margin:-4px auto 0;padding-bottom:8px;font-size:13px;color:var(--mut);display:none}#where b{color:var(--blue);font-weight:600}
+.desk{display:flex;gap:2px;margin-left:auto;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s,transform .25s,visibility .25s}
+.stuck .desk{opacity:1;visibility:visible;transform:none}
+.dd{position:relative}
+.dd>button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--mut);font-weight:500;font-size:15px;white-space:nowrap}
+.dd>button:active{transform:none;box-shadow:none}
+.dd>button:hover,.dd.open>button{background:var(--pan);color:var(--ink)}.dd>button.cur{color:var(--blue)}
+.chev{width:10px;height:10px;flex:none;transition:transform .2s}.dd.open .chev,.acc [open]>summary .chev{transform:rotate(180deg)}
+.panel{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:300px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgb(0 0 0/.14);padding:8px}
+.dd.open .panel{display:block}
+.panel a,.idx .col a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none}
+.panel a:hover,.idx .col a:hover{background:var(--pan2)}
+.panel a b,.col a b{display:block;font-weight:600;font-size:15px}
+.panel a span,.col a span{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+.panel a.cur{background:var(--blue2)}.panel a.cur b{color:var(--blue)}
+.burger{display:none;flex:none;margin-left:auto;align-items:center;gap:8px;min-height:44px;padding:0 14px;box-shadow:none}
+.idx .cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.idx .col{background:var(--pan);border-radius:18px;padding:14px 8px 8px}
+.idx .col h3{font-size:17px;font-weight:700;margin:0 0 6px;padding-inline:12px}
+.idx>.wrap>.acc{display:none}
+.acc details{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:0}
+.acc summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;font:600 17px Outfit,sans-serif;user-select:none;-webkit-user-select:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary small{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:8px}
+.acc .items{display:grid;gap:6px;padding:0 0 12px}
+.acc a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;background:var(--pan);color:var(--ink);text-decoration:none;font-weight:500}
+.acc a.cur{background:var(--blue2);color:var(--blue);font-weight:600}
+.sheet{display:none}
+@media(max-width:860px){
+ html{scroll-padding-top:100px}
+ .brand{font-size:15.5px}
+ .desk{display:none}.stuck .burger{display:flex}.stuck+#where,header.stuck #where{display:block}
+ .idx .cols{display:none}.idx>.wrap>.acc{display:block}
+ .sheet{display:block;position:fixed;inset:0;z-index:30;pointer-events:none}
+ .sheet .bd{position:absolute;inset:0;background:rgb(0 0 0/.4);opacity:0;transition:opacity .2s}
+ .sheet .box{position:absolute;left:0;right:0;bottom:0;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+ .sheet.open{pointer-events:auto}.sheet.open .bd{opacity:1}.sheet.open .box{transform:none}
+ .sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+ .sheet .sh h2{font-size:20px;margin:0}
+ .sheet .sh button{box-shadow:none}
+ .sheet .acc{overflow:auto;padding:0 16px 20px;overscroll-behavior:contain}
+ html.lock{overflow:hidden}
+}
 </style>
-<header><div class="wrap">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--blue)" stroke-width="2.5"/><ellipse cx="13" cy="13" rx="11" ry="4" fill="none" stroke="var(--blue)" stroke-width="1.5" opacity=".5"/><line x1="13" y1="13" x2="19" y2="5" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="5" r="2.6" fill="var(--coral)"/></svg>Qubits para devs</div>
-<nav class="scroll" aria-label="Secciones">
-<a href="#mito">El mito</a><a href="#qubit">Qubit</a><a href="#paradigmas">4 enfoques</a><a href="#memoria">Memoria</a><a href="#nqubits">N qubits</a><a href="#guia-puertas">Puertas</a><a href="#puertas">Circuitos</a><a href="#interferencia">Interferencia</a><a href="#entrelazamiento">Entrelazamiento</a><a href="#deutsch">Deutsch</a><a href="#bv">Bernstein–Vazirani</a><a href="#comparativa">CPU vs QPU</a><a href="#grover">Grover</a><a href="#algoritmos">Ventajas</a><a href="#shor">Shor</a><a href="#cripto">Criptografía</a><a href="#hardware">Hardware</a><a href="#estado">Estado actual</a><a href="#hibrido">Híbridos</a><a href="#ia">IA</a><a href="#aprender">Aprender más</a>
-</nav></div></header>
+<header id="top"><div class="bar">
+<a class="brand" href="#"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--blue)" stroke-width="2.5"/><ellipse cx="13" cy="13" rx="11" ry="4" fill="none" stroke="var(--blue)" stroke-width="1.5" opacity=".5"/><line x1="13" y1="13" x2="19" y2="5" stroke="var(--coral)" stroke-width="2.5" stroke-linecap="round"/><circle cx="19" cy="5" r="2.6" fill="var(--coral)"/></svg>Entendiendo los Qubits y la computación cuántica</a>
+<nav class="desk" id="desk" aria-label="Secciones"></nav>
+<button class="burger" id="burger" aria-expanded="false" aria-controls="sheet"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Índice</button>
+</div><div id="where" aria-live="polite"></div></header>
+<div class="sheet" id="sheet" aria-hidden="true"><div class="bd" id="sheetbd"></div><div class="box" role="dialog" aria-modal="true" aria-label="Índice"><div class="sh"><h2>Índice</h2><button id="sheetclose">Cerrar</button></div><nav class="acc" id="acc2" aria-label="Índice"></nav></div></div>
 
 <style>
 .hero{padding-top:clamp(28px,5vw,64px)}
@@ -77,8 +118,8 @@ nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;co
 </style>
 <section class="band hero"><div class="wrap two">
 <div>
-<h1>Computación cuántica, explicada para quien ya sabe programar</h1>
-<p class="lead">Sin misticismo. Un qubit es un estado que puedes rotar, un programa cuántico es un circuito y el resultado de ejecutarlo es una muestra aleatoria. Todo el arte consiste en conseguir que esa muestra sea casi siempre la respuesta correcta. Aquí lo vas a ver funcionando, paso a paso.</p>
+<h1>Entendiendo los Qubits y la computación cuántica</h1>
+<p class="lead"><b>Explicada para quien ya sabe programar.</b> Sin misticismo. Un qubit es un estado que puedes rotar, un programa cuántico es un circuito y el resultado de ejecutarlo es una muestra aleatoria. Todo el arte consiste en conseguir que esa muestra sea casi siempre la respuesta correcta. Aquí lo vas a ver funcionando, paso a paso.</p>
 <p>Juega con la esfera: mueve el qubit, mídelo y observa que la medición no te devuelve "el estado", sino un 0 o un 1 al azar. Esa es la primera idea que lo cambia todo.</p>
 <div class="facts">
 <div><b>2 números</b><span>complejos describen un qubit</span></div>
@@ -98,6 +139,11 @@ nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav a{flex:none;co
 <p class="note" id="bmsg" style="margin:12px 0 0">Arrastra la esfera para girarla. Los polos son el 0 y el 1 clásicos; todo lo demás es superposición.</p>
 </div>
 </div></section>
+<nav class="band idx" id="indice" aria-label="Índice"><div class="wrap">
+<h2>Índice</h2>
+<div class="cols" id="idxcols"></div>
+<div class="acc" id="acc1"></div>
+</div></nav>
 
 <style>
 .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:28px 0}
@@ -1413,6 +1459,64 @@ const algs=[['1994','Shor: el algoritmo original',['al'],'Demuestra que factoriz
 ['2026','Nuevos códigos (qLDPC) y átomos neutros',['hw'],'Sustituir los códigos de superficie por códigos de alta tasa, que protegen muchos qubits lógicos con menos físicos aprovechando que los átomos se pueden mover. Un preprint afirma bajar de 100.000 qubits físicos para RSA-2048 y otro estima unos 26.000 para romper curvas elípticas P-256 en días, con conectividad no local. Ambos pendientes de validar.','pasar de RAID 1 (espejo completo) a códigos de borrado mucho más eficientes.']];
 $('#algs').innerHTML=algs.map(a=>`<div><h3>${a[1]} <small>· ${a[0]}</small>${a[2].map(t=>`<span class="tag ${t}">${t==='al'?'algoritmo':'corrección de errores'}</span>`).join('')}</h3><p>${a[3]}</p><p class="an">Analogía de programador: ${a[4]}</p></div>`).join('');
 
+}
+</script>
+<script>
+{
+// Menú: índice al principio de la página que sube a la barra superior al hacer scroll
+const G=[
+ ['Fundamentos',[['mito','El mito','Qué es y qué no es'],['qubit','Qubit','Del bit al qubit'],['paradigmas','4 enfoques','Cuatro formas de pensarlo'],['memoria','Memoria','n qubits ocupan 2ⁿ números'],['nqubits','N qubits','Qué se puede hacer con N']]],
+ ['Circuitos',[['guia-puertas','Puertas','Una a una'],['puertas','Circuitos','Un programa es un circuito'],['interferencia','Interferencia','El verdadero motor'],['entrelazamiento','Entrelazamiento','Dos qubits, una variable']]],
+ ['Algoritmos',[['deutsch','Deutsch','Una consulta basta'],['bv','Bernstein–Vazirani','De principio a fin'],['comparativa','CPU vs QPU','Frente a frente'],['grover','Grover','Buscar en una lista'],['algoritmos','Ventajas','Dónde hay ventaja real'],['shor','Shor','Factorizar paso a paso']]],
+ ['En la práctica',[['cripto','Criptografía','Un espía deja huella'],['hardware','Hardware','Del código al criostato'],['estado','Estado actual','El problema es el error'],['hibrido','Híbridos','Algoritmos variacionales'],['ia','IA','Qué puede y qué no']]],
+ ['Recursos',[['glosario','Glosario','Términos de bolsillo'],['aprender','Aprender más','Para seguir aprendiendo']]]
+];
+const $=id=>document.getElementById(id);
+const hd=$('top'),desk=$('desk'),sheet=$('sheet'),burger=$('burger'),root=document.documentElement;
+const chev='<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const touch=matchMedia('(pointer:coarse)');
+let cur='',lastScroll=0,openedAt=0;
+$('idxcols').innerHTML=G.map(g=>`<div class="col"><h3>${g[0]}</h3>${g[1].map(i=>`<a href="#${i[0]}"><b>${i[1]}</b><span>${i[2]}</span></a>`).join('')}</div>`).join('');
+const acc=open=>G.map(g=>`<details${open&&g[1].some(i=>i[0]==cur)?' open':''}><summary><span>${g[0]}<small>${g[1].length}</small></span>${chev}</summary><div class="items">${g[1].map(i=>`<a href="#${i[0]}"${i[0]==cur?' class="cur" aria-current="location"':''}>${i[1]}</a>`).join('')}</div></details>`).join('');
+$('acc1').innerHTML=acc(false);
+function paint(){
+ const gi=G.findIndex(g=>g[1].some(i=>i[0]==cur));
+ desk.innerHTML=G.map((g,k)=>`<div class="dd"><button aria-expanded="false"${k==gi?' class="cur"':''}>${g[0]}${chev}</button><div class="panel">${g[1].map(i=>`<a href="#${i[0]}"${i[0]==cur?' class="cur" aria-current="location"':''}><b>${i[1]}</b><span>${i[2]}</span></a>`).join('')}</div></div>`).join('');
+ const it=gi<0?null:G[gi][1].find(i=>i[0]==cur);
+ $('where').innerHTML=it?`${G[gi][0]} › <b>${it[1]}</b>`:'Inicio';
+}
+function closeDD(){for(const d of desk.querySelectorAll('.dd.open')){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}}
+function openDD(d){closeDD();d.classList.add('open');d.firstChild.setAttribute('aria-expanded','true')}
+function setSheet(o){
+ sheet.classList.toggle('open',o);sheet.setAttribute('aria-hidden',!o);burger.setAttribute('aria-expanded',o);root.classList.toggle('lock',o);
+ if(o){$('acc2').innerHTML=acc(true);openedAt=Date.now();$('sheetclose').focus()}
+}
+const idx=$('indice');let stuck=null,tick=0;
+// La barra muestra el menú en cuanto el índice del principio queda por encima de ella (también tras un salto directo a un ancla)
+function checkStuck(){tick=0;const s=idx.getBoundingClientRect().bottom<60;if(s!==stuck){stuck=s;hd.classList.toggle('stuck',s);if(!s){closeDD();setSheet(false)}}}
+const spyObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&cur!=e.target.id){cur=e.target.id;paint()}},{rootMargin:'-30% 0px -65% 0px'});
+for(const g of G)for(const i of g[1]){const s=$(i[0]);if(s)spyObs.observe(s)}
+addEventListener('scroll',()=>{lastScroll=Date.now();if(!tick)tick=requestAnimationFrame(checkStuck)},{passive:true});
+addEventListener('resize',checkStuck);
+$('acc2').addEventListener('scroll',()=>{lastScroll=Date.now();if(!tick)tick=requestAnimationFrame(checkStuck)},{passive:true});
+addEventListener('resize',checkStuck);
+desk.addEventListener('click',e=>{const b=e.target.closest('.dd>button');if(b){b.parentNode.classList.contains('open')?closeDD():openDD(b.parentNode)}});
+desk.addEventListener('mouseover',e=>{const d=e.target.closest('.dd');if(d&&!d.classList.contains('open')&&matchMedia('(hover:hover)').matches)openDD(d)});
+desk.addEventListener('mouseleave',closeDD);
+burger.addEventListener('click',()=>setSheet(true));
+$('sheetclose').addEventListener('click',()=>{setSheet(false);burger.focus()});
+$('sheetbd').addEventListener('click',()=>setSheet(false));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){closeDD();if(sheet.classList.contains('open')){setSheet(false);burger.focus()}}});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.dd'))closeDD();
+ const a=e.target.closest('#desk a,#acc1 a,#acc2 a,#idxcols a');
+ if(!a)return;
+ // En pantallas táctiles se ignora un toque que llega mientras se desplaza la página o justo al abrir la hoja
+ const now=Date.now();
+ if(touch.matches&&(now-lastScroll<250||(a.closest('#sheet')&&now-openedAt<400))){e.preventDefault();return}
+ closeDD();setSheet(false);
+});
+paint();checkStuck();
 }
 </script>
 </body>
